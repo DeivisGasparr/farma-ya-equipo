@@ -227,8 +227,8 @@
     <!-- Scripts -->
     <script src="assets/js/bootstrap.bundle.min.js"></script>
     <script src="assets/js/api-config.js"></script>
-    <script src="assets/js/store-product-image.js?v=2"></script>
-    <script src="assets/js/data.js"></script>
+    <script src="assets/js/store-product-image.js?v=3"></script>
+    <script src="assets/js/data.js?v=2"></script>
     <script src="assets/js/app.js"></script>
     
     <!-- Script específico del carrito -->
@@ -296,13 +296,13 @@
             cart.forEach(item => {
                 const product = productos.find(product => product.id === item.id);
                 const photo = getStoreProductImage(product?.imageUrl);
+                const thumbnail = photo || productArtwork(product ?? item, true);
                 const subtotal = item.precio * item.cantidad;
                 html += `
                     <div class="cart-item">
                         <div class="row align-items-center">
                             <div class="col-md-2">
-                                ${photo ? `<img src="${photo}" alt="" class="product-thumbnail">` :
-                                    '<span class="product-thumbnail cart-thumbnail-empty" aria-hidden="true"><svg class="store-icon"><use href="assets/images/store-icons.svg#package"></use></svg></span>'}
+                                <img src="${thumbnail}" alt="${photo ? '' : 'Imagen de referencia'}" class="product-thumbnail">
                             </div>
                             <div class="col-md-4">
                                 <h6 class="mb-1">${item.nombre}</h6>

@@ -9,6 +9,16 @@
     const price = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' });
     const hasConfirmedPrice = product => product.price > 0;
     const isAvailable = product => hasConfirmedPrice(product) && product.stock > 0;
+    const azithromycinPhoto = ['AZITROMICINA 500 MG', 'Caja x 15 tabletas', '/foto-prod-txt-094.jpg'];
+    // These photos show the same medicine and dosage form in a different package size.
+    const relatedProductPhotos = new Map([
+        ['PROD-TXT-004', ['ACICLOVIR 200 MG', 'Caja x 35 tabletas', '/img_13.png']],
+        ['PROD-TXT-019', ['ALERLIV 5 MG', 'Caja x 10 tabletas', '/img_42.png']],
+        ['PROD-TXT-040', azithromycinPhoto],
+        ['PROD-TXT-050', ['AMOXICILINA 500 MG', 'Caja x 500 Cápsulas', '/img_69.png']],
+        ['PROD-TXT-052', ['AMPICILINA 1 G', 'Caja x 100 Frascos', '/img_80.png']],
+        ['PROD-TXT-068', azithromycinPhoto]
+    ]);
 
     function comparePrice(a, b, direction) {
         const unpricedLast = Number(hasConfirmedPrice(b)) - Number(hasConfirmedPrice(a));
@@ -69,29 +79,35 @@
     }
 
 
-    function showImagePlaceholder(frame) {
-        frame.classList.add('store-product-placeholder');
-        frame.replaceChildren(icon('package'));
-        addText(frame, 'span', '', 'Imagen no disponible');
-    }
-
     function productCard(product) {
         const card = document.createElement('article');
         card.className = 'card store-product';
         const imageFrame = document.createElement('figure');
         imageFrame.className = 'frame store-product-image';
-        const image = getStoreProductImage(product.imageUrl);
-        if (image) {
-            const img = document.createElement('img');
-            img.src = image;
-            img.alt = '';
-            img.loading = 'lazy';
-            img.decoding = 'async';
-            img.addEventListener('error', () => showImagePlaceholder(imageFrame), { once: true });
-            imageFrame.append(img);
-        } else {
-            showImagePlaceholder(imageFrame);
+        const exactPhoto = getStoreProductImage(product.imageUrl);
+        const reference = relatedProductPhotos.get(product.sku);
+        const referencePhoto = !exactPhoto && reference &&
+            product.name === reference[0] && product.presentacion === reference[1]
+                ? getStoreProductImage(reference[2]) : '';
+        const image = exactPhoto || referencePhoto;
+        const img = document.createElement('img');
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        imageFrame.append(img);
+        const caption = referencePhoto
+            ? addText(imageFrame, 'figcaption', 'store-related-photo-caption', 'Foto de otra presentación')
+            : null;
+        function showArtwork() {
+            caption?.remove();
+            img.alt = 'Imagen de referencia';
+            img.src = productArtwork(product);
+            imageFrame.classList.add('store-product-reference');
         }
+        if (image) {
+            img.addEventListener('error', showArtwork, { once: true });
+            img.src = image;
+        } else showArtwork();
         card.append(imageFrame);
 
         const info = document.createElement('div');

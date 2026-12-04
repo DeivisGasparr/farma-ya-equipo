@@ -195,19 +195,20 @@
         }));
     }
 
-    function productThumbnail(imageUrl) {
+    function productThumbnail(product) {
         const visual = element('span', 'dash-stock-image');
-        const imagePath = getStoreProductImage(imageUrl, '../');
-        if (!imagePath) {
-            visual.append(icon('package'));
-            return visual;
-        }
-
+        const imagePath = getStoreProductImage(product.imageUrl, '../');
         const img = document.createElement('img');
         img.alt = '';
         img.loading = 'lazy';
-        img.addEventListener('error', () => visual.replaceChildren(icon('package')), { once: true });
-        img.src = imagePath;
+        function showArtwork() {
+            img.alt = 'Imagen de referencia';
+            img.src = productArtwork(product, true);
+        }
+        if (imagePath) {
+            img.addEventListener('error', showArtwork, { once: true });
+            img.src = imagePath;
+        } else showArtwork();
         visual.append(img);
         return visual;
     }
@@ -238,7 +239,7 @@
                 element('span', 'dash-stock-category', product.categoria || ''));
             const quantity = product.stock === 1 ? '1 unidad' : number.format(product.stock) + ' unidades';
             const tone = product.stock === 0 ? 'cancelled' : 'pending';
-            link.append(productThumbnail(product.imageUrl), description, element('span', 'dash-pill dash-state-' + tone, quantity));
+            link.append(productThumbnail(product), description, element('span', 'dash-pill dash-state-' + tone, quantity));
             item.append(link);
             return item;
         }));
@@ -284,7 +285,7 @@
             const tone = expired ? 'dash-state-cancelled' : 'dash-state-pending';
             const date = element('time', 'dash-pill ' + tone, isoDate.split('-').reverse().join('/'));
             date.dateTime = isoDate;
-            link.append(productThumbnail(product.imageUrl), name, date);
+            link.append(productThumbnail(product), name, date);
             item.append(link);
             return item;
         }));

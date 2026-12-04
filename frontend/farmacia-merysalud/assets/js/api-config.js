@@ -1,8 +1,20 @@
 // api-config.js - Configuración y utilidades para la API
 
+function resolveApiBaseUrl() {
+    const { protocol, hostname, port, origin } = window.location;
+    const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+    const usesNetlifyProxy = port === '8888' || port === '8889';
+
+    if (protocol === 'file:' || (isLoopback && !usesNetlifyProxy)) {
+        return 'http://localhost:8080/api';
+    }
+
+    return `${origin}/api`;
+}
+
 // Configuración base de la API
 const API_CONFIG = {
-    BASE_URL: 'http://localhost:8080/api',
+    BASE_URL: resolveApiBaseUrl(),
     TIMEOUT: 30000, // 30 segundos
     HEADERS: {
         'Content-Type': 'application/json',

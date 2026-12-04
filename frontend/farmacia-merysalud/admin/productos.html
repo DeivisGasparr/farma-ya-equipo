@@ -323,9 +323,9 @@
     <!-- Scripts - ORDEN IMPORTANTE -->
     <script src="../assets/js/bootstrap.bundle.min.js"></script>
     <script src="../assets/js/api-config.js?v=4"></script>
-    <script src="../assets/js/store-product-image.js?v=2"></script>
+    <script src="../assets/js/store-product-image.js?v=3"></script>
     <script src="../assets/js/product-dates.js"></script>
-    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/data.js?v=2"></script>
     <script src="../assets/js/app.js"></script>
     <script src="../assets/js/product-editor.js?v=4"></script>
     
@@ -504,6 +504,7 @@
             
             tbody.innerHTML = productosFiltrados.map(producto => {
                 const imagenUrl = getStoreProductImage(producto.imageUrl, '../');
+                const thumbnail = imagenUrl || productArtwork(producto, true);
                 const categoryLabel = document.createElement('span');
                 categoryLabel.className = 'badge bg-secondary';
                 categoryLabel.textContent = producto.categoria || '—';
@@ -512,7 +513,7 @@
                     <tr>
                         <td>${producto.id}</td>
                         <td>
-                            ${imagenUrl ? `<img src="${imagenUrl}" class="product-img" alt="" loading="lazy">` : '<span class="text-muted small">Sin foto</span>'}
+                            <img src="${thumbnail}" class="product-img" alt="${imagenUrl ? '' : 'Imagen de referencia'}" loading="lazy">
                         </td>
                         <td>${producto.sku || '-'}</td>
                         <td>${producto.name}</td>

@@ -93,7 +93,7 @@ class DataStore {
                     nombre: item.product.name,
                     precio: item.product.price,
                     cantidad: item.quantity,
-                    imagen: getStoreProductImage(item.product.imageUrl) || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjNENBRjUwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5Qcm9kdWN0bzwvdGV4dD48L3N2Zz4='
+                    imagen: getStoreProductImage(item.product.imageUrl) || productArtwork(item.product, true)
                 })) || [];
             } catch (error) {
                 console.error('Error al obtener carrito del backend:', error);
@@ -138,7 +138,7 @@ class DataStore {
                         nombre: producto.name,
                         precio: producto.price,
                         cantidad: cantidad,
-                        imagen: getStoreProductImage(producto.imageUrl) || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjNENBRjUwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5Qcm9kdWN0bzwvdGV4dD48L3N2Zz4='
+                        imagen: getStoreProductImage(producto.imageUrl) || productArtwork(producto, true)
                     });
                 }
                 
