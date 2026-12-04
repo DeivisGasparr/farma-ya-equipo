@@ -6,11 +6,12 @@
     <title>Carrito de Compras - Farmacia Mery Salud</title>
     
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="assets/css/storefront.css">
     
     <style>
         .cart-item {
@@ -60,15 +61,15 @@
         }
     </style>
 </head>
-<body>
+<body class="store-flow">
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="./index.html">
-                <i class="fas fa-clinic-medical text-success me-2 fs-4"></i>
-                <span class="fw-bold text-success">Farmacia Mery Salud</span>
+            <a class="navbar-brand store-brand" href="./index.html">
+                <span class="store-mark"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#plus"></use></svg></span>
+                <span>Mery Salud <small>Farmacia</small></span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Menú principal">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
@@ -129,9 +130,9 @@
 
     <!-- Main Content -->
     <main class="container my-4">
-        <h2 class="mb-4">
-            <i class="fas fa-shopping-cart text-success"></i> Mi Carrito de Compras
-        </h2>
+        <h1 class="mb-4">
+            <i class="fas fa-shopping-cart text-success"></i> Mi carrito
+        </h1>
         
         <div class="row">
             <!-- Cart Items -->
@@ -145,7 +146,7 @@
                 <!-- Empty Cart Message -->
                 <div class="empty-cart" id="emptyCart" style="display: none;">
                     <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
-                    <h4>Tu carrito está vacío</h4>
+                    <h2 class="h4">Tu carrito está vacío</h2>
                     <p class="text-muted">Agrega productos para comenzar tu compra</p>
                     <a href="./productos.html" class="btn btn-success btn-lg">
                         <i class="fas fa-pills"></i> Ver Productos
@@ -156,7 +157,7 @@
             <!-- Cart Summary -->
             <div class="col-lg-4">
                 <div class="cart-summary">
-                    <h4 class="mb-3">Resumen del Pedido</h4>
+                    <h2 class="h4 mb-3">Resumen del pedido</h2>
                     
                     <div class="d-flex justify-content-between mb-2">
                         <span>Subtotal:</span>
@@ -224,9 +225,10 @@
     </footer>
 
     <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
     <script src="assets/js/api-config.js"></script>
-    <script src="assets/js/data.js"></script>
+    <script src="assets/js/store-product-image.js?v=3"></script>
+    <script src="assets/js/data.js?v=2"></script>
     <script src="assets/js/app.js"></script>
     
     <!-- Script específico del carrito -->
@@ -292,14 +294,15 @@
             
             let html = '';
             cart.forEach(item => {
+                const product = productos.find(product => product.id === item.id);
+                const photo = getStoreProductImage(product?.imageUrl);
+                const thumbnail = photo || productArtwork(product ?? item, true);
                 const subtotal = item.precio * item.cantidad;
                 html += `
                     <div class="cart-item">
                         <div class="row align-items-center">
                             <div class="col-md-2">
-                                <img src="${item.imagen || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjNENBRjUwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5Qcm9kdWN0bzwvdGV4dD48L3N2Zz4='}" 
-                                     alt="${item.nombre}" 
-                                     class="product-thumbnail">
+                                <img src="${thumbnail}" alt="${photo ? '' : 'Imagen de referencia'}" class="product-thumbnail">
                             </div>
                             <div class="col-md-4">
                                 <h6 class="mb-1">${item.nombre}</h6>

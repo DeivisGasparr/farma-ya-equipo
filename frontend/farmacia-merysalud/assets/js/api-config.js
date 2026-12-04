@@ -1,8 +1,20 @@
 // api-config.js - Configuración y utilidades para la API
 
+function resolveApiBaseUrl() {
+    const { protocol, hostname, port, origin } = window.location;
+    const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+    const usesNetlifyProxy = port === '8888' || port === '8889';
+
+    if (protocol === 'file:' || (isLoopback && !usesNetlifyProxy)) {
+        return 'http://localhost:8080/api';
+    }
+
+    return `${origin}/api`;
+}
+
 // Configuración base de la API
 const API_CONFIG = {
-    BASE_URL: 'http://localhost:8080/api',
+    BASE_URL: resolveApiBaseUrl(),
     TIMEOUT: 30000, // 30 segundos
     HEADERS: {
         'Content-Type': 'application/json',
@@ -109,10 +121,12 @@ class ApiService {
     // Método POST
     async post(endpoint, data, includeAuth = false) {
         try {
+            const headers = this.getHeaders(includeAuth);
+            if (data instanceof FormData) delete headers['Content-Type'];
             const response = await fetch(`${this.baseURL}${endpoint}`, {
                 method: 'POST',
-                headers: this.getHeaders(includeAuth),
-                body: JSON.stringify(data)
+                headers,
+                body: data instanceof FormData ? data : JSON.stringify(data)
             });
             return await this.handleResponse(response);
         } catch (error) {
@@ -123,10 +137,12 @@ class ApiService {
     // Método PUT
     async put(endpoint, data, includeAuth = true) {
         try {
+            const headers = this.getHeaders(includeAuth);
+            if (data instanceof FormData) delete headers['Content-Type'];
             const response = await fetch(`${this.baseURL}${endpoint}`, {
                 method: 'PUT',
-                headers: this.getHeaders(includeAuth),
-                body: JSON.stringify(data)
+                headers,
+                body: data instanceof FormData ? data : JSON.stringify(data)
             });
             return await this.handleResponse(response);
         } catch (error) {
@@ -152,7 +168,9 @@ class ApiService {
         if (!response.ok) {
             let parsed;
             try {
-                parsed = await response.json();
+                parsed = response.headers.get('content-type')?.includes('application/json')
+                    ? await response.json()
+                    : await response.text();
             } catch (e) {
                 throw new Error(`Error ${response.status}: ${response.statusText}`);
             }
@@ -175,7 +193,7 @@ class ApiService {
                 }
             }
 
-            throw new Error(message || `Error ${response.status}: ${response.statusText}`);
+            throw Object.assign(new Error(message || `Error ${response.status}: ${response.statusText}`), { status: response.status });
         }
 
         const contentType = response.headers.get('content-type');
@@ -190,7 +208,7 @@ class ApiService {
         console.error('API Error:', error);
         
         // Si es error 401, verificar si es necesario mostrar modal
-        if (error.message.includes('401')) {
+        if (error.status === 401 || error.message.includes('401')) {
             const path = window.location.pathname;
             
             // Páginas protegidas que SÍ deben mostrar modal
@@ -269,6 +287,33 @@ const AuthAPI = {
 
 const ProductAPI = {
     api: new ApiService(),
+
+    async getCategories() {
+        return await this.api.get('/products/categories', false);
+    },
+
+    async getNavigationCategories() {
+        return await this.api.get('/products/categories/navigation', false);
+    },
+
+    async saveNavigationCategories(names) {
+        return await this.api.put('/products/categories/navigation', names, true);
+    },
+
+    async createCategory(name) {
+        return await this.api.post('/products/categories', { name }, true);
+    },
+
+    async renameCategory(current, name) {
+        const params = new URLSearchParams({ current });
+        return await this.api.put('/products/categories?' + params, { name }, true);
+    },
+
+    async deleteCategory(name, replacement) {
+        const params = new URLSearchParams({ name });
+        if (replacement) params.set('replacement', replacement);
+        return await this.api.delete('/products/categories?' + params, true);
+    },
 
     // ============ MÉTODOS PÚBLICOS ============
 

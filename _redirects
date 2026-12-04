@@ -1,3 +1,6 @@
 # Redirects for Netlify
+# Forward API requests to Railway before routing frontend pages.
+/api/*    https://backend-production-666d71dd.up.railway.app/api/:splat   200
+
 # Redirect all requests to the frontend application
 /*    /frontend/farmacia-merysalud/:splat   200

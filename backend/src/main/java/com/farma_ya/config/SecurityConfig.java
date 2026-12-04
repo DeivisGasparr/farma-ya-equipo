@@ -67,6 +67,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/products", "/api/products/categories").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/products/*", "/api/products/categories/navigation").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/products/categories").hasRole("ADMIN")
                         .requestMatchers("/api/products/**").permitAll()
                         .requestMatchers("/h2-console/**").permitAll()
                         // TEMPORAL: Endpoint público para debugging - REMOVER EN PRODUCCIÓN

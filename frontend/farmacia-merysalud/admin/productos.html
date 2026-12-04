@@ -7,85 +7,17 @@
     <title>Gestión de Productos - Farmacia Mery Salud</title>
     
     <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <style>
-        body {
-            background-color: #f5f5f5;
-        }
-        
-        .sidebar {
-            background: #343a40;
-            min-height: 100vh;
-            padding: 20px 0;
-            position: fixed;
-            width: 16.666667%;
-        }
-        
-        .sidebar .nav-link {
-            color: #adb5bd;
-            padding: 10px 20px;
-            margin: 5px 0;
-            cursor: pointer;
-        }
-        
-        .sidebar .nav-link:hover {
-            color: white;
-            background: rgba(255,255,255,0.1);
-        }
-        
-        .sidebar .nav-link.active {
-            color: white;
-            background: #007bff;
-        }
-        
-        .top-navbar {
-            background: white;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            padding: 15px;
-        }
-        
-        .content-card {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-        
-        .product-img {
-            width: 50px;
-            height: 50px;
-            object-fit: cover;
-            border-radius: 5px;
-        }
-
-        .main-content {
-            margin-left: 16.666667%;
-        }
-
-        .loading-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 9999;
-        }
-
-        .spinner-border-lg {
-            width: 3rem;
-            height: 3rem;
-        }
-    </style>
+    <link rel="stylesheet" href="../assets/css/product-editor.css">
+    <link rel="stylesheet" href="../assets/css/admin-dashboard.css">
+    <link rel="stylesheet" href="../assets/css/admin-pages.css?v=10">
+    <script src="../assets/js/admin-sidebar.js?v=2" defer></script>
 </head>
-<body>
-    <!-- Loading Overlay -->
+<body class="dash admin-page admin-productos">
+    <a href="#dashboardMain" class="dash-skip">Saltar al contenido</a>
     <div id="loadingOverlay" class="loading-overlay" style="display: none;">
         <div class="text-center">
             <div class="spinner-border spinner-border-lg text-light" role="status">
@@ -94,265 +26,315 @@
             <p class="text-white mt-3">Cargando...</p>
         </div>
     </div>
+    <aside class="dash-sidebar" id="adminSidebar"></aside>
 
-    <div class="container-fluid">
-        <div class="row">
-            <!-- Sidebar -->
-            <div class="col-md-2 p-0 sidebar">
-                <div class="text-center text-white py-3">
-                    <i class="fas fa-clinic-medical fa-2x mb-2"></i>
-                    <h5>Farmacia Admin</h5>
-                </div>
-                <nav class="nav flex-column">
-                    <a class="nav-link" href="./dashboard.html">
-                        <i class="fas fa-tachometer-alt"></i> Dashboard
-                    </a>
-                    <a class="nav-link active" href="./productos.html">
-                        <i class="fas fa-pills"></i> Productos
-                    </a>
-                    <a class="nav-link" href="./pedidos.html">
-                        <i class="fas fa-shopping-cart"></i> Pedidos
-                    </a>
-                    <a class="nav-link" href="./usuarios.html">
-                        <i class="fas fa-users"></i> Usuarios
-                    </a>
-                    <a class="nav-link" href="./perfil.html">
-                        <i class="fas fa-user-cog"></i> Mi Perfil
-                    </a>
-                    <hr class="bg-secondary">
-                    <a class="nav-link" id="logoutBtn">
-                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
-                    </a>
-                </nav>
+    <main class="dash-main" id="dashboardMain">
+        <header class="dash-heading">
+            <div>
+                <h1>Productos</h1>
+                <p class="admin-page-description">Catálogo, precios y disponibilidad.</p>
             </div>
+            <a href="./perfil.html" class="dash-user"><svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#user-round"></use></svg> <span id="adminName">Mi perfil</span></a>
+        </header>
 
-            <!-- Main Content -->
-            <div class="col-md-10 main-content pt-4">
-                <!-- Top Bar -->
-                <div class="top-navbar">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h1 class="h3 mb-3 fw-bold">
-                            <i class="fas fa-pills text-success"></i> Gestión de Productos
-                        </h1>
-                        <div>
-                            <span class="badge bg-secondary">
-                                <i class="fas fa-user"></i> <span id="adminName">Admin</span>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Content -->
-                <div class="p-4">
-                    <div class="content-card">
-                        <!-- Stats -->
-                        <div class="row mb-4">
-                            <div class="col-md-3">
-                                <div class="card bg-primary text-white">
-                                    <div class="card-body">
-                                        <h6 class="card-title">Total Productos</h6>
-                                        <h3 id="totalProducts">0</h3>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card bg-success text-white">
-                                    <div class="card-body">
-                                        <h6 class="card-title">Productos Activos</h6>
-                                        <h3 id="activeProducts">0</h3>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card bg-warning text-white">
-                                    <div class="card-body">
-                                        <h6 class="card-title">Stock Bajo</h6>
-                                        <h3 id="lowStock">0</h3>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="card bg-danger text-white">
-                                    <div class="card-body">
-                                        <h6 class="card-title">Sin Stock</h6>
-                                        <h3 id="outOfStock">0</h3>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Actions -->
-                        <div class="d-flex justify-content-between align-items-center mb-4">
-                            <div class="d-flex gap-2">
-                                <input type="text" class="form-control" id="searchProduct" 
-                                       placeholder="Buscar por nombre o categoría..." style="width: 300px;">
-                                <select class="form-select" id="filterCategory" style="width: 200px;">
-                                    <option value="">Todas las categorías</option>
-                                </select>
-                            </div>
-                            <button class="btn btn-success" id="btnNuevoProducto">
-                                <i class="fas fa-plus"></i> Nuevo Producto
-                            </button>
-                        </div>
-
-                        <!-- Table -->
-                        <div class="table-responsive">
-                            <table class="table table-hover">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Imagen</th>
-                                        <th>SKU</th>
-                                        <th>Nombre</th>
-                                        <th>Categoría</th>
-                                        <th>Precio</th>
-                                        <th>Stock</th>
-                                        <th>Estado</th>
-                                        <th>Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="productsTable">
-                                    <tr>
-                                        <td colspan="9" class="text-center">
-                                            <div class="spinner-border text-primary" role="status">
-                                                <span class="visually-hidden">Cargando...</span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+        <section class="dash-summary" aria-label="Indicadores de productos">
+            <div class="dash-metric">
+                <span class="dash-metric-icon"><svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#package"></use></svg></span>
+                <span class="dash-metric-label">Total de productos</span>
+                <strong class="dash-metric-value" id="totalProducts">—</strong>
             </div>
-        </div>
-    </div>
+            <div class="dash-metric">
+                <span class="dash-metric-icon"><svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#pill"></use></svg></span>
+                <span class="dash-metric-label">Activos</span>
+                <strong class="dash-metric-value" id="activeProducts">—</strong>
+            </div>
+            <div class="dash-metric dash-state-pending">
+                <span class="dash-metric-icon"><svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#heart-pulse"></use></svg></span>
+                <span class="dash-metric-label">Stock bajo</span>
+                <strong class="dash-metric-value" id="lowStock">—</strong>
+            </div>
+            <div class="dash-metric dash-state-cancelled">
+                <span class="dash-metric-icon"><svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#package"></use></svg></span>
+                <span class="dash-metric-label">Agotados</span>
+                <strong class="dash-metric-value" id="outOfStock">—</strong>
+            </div>
+            <button type="button" class="dash-metric dash-state-pending admin-expiry-metric" data-expiry-filter="soon" aria-pressed="false">
+                <span class="dash-metric-icon"><svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#heart-pulse"></use></svg></span>
+                <span class="dash-metric-label">Por caducar</span>
+                <strong class="dash-metric-value" id="expirySoonCount">—</strong>
+            </button>
+            <button type="button" class="dash-metric dash-state-cancelled admin-expiry-metric" data-expiry-filter="expired" aria-pressed="false">
+                <span class="dash-metric-icon"><svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#package"></use></svg></span>
+                <span class="dash-metric-label">Caducados</span>
+                <strong class="dash-metric-value" id="expiryExpiredCount">—</strong>
+            </button>
+        </section>
+
+        <section class="dash-panel admin-list" aria-labelledby="adminListHeading">
+            <div class="dash-panel-heading">
+                <h2 id="adminListHeading">Catálogo de productos</h2>
+                <button type="button" class="dash-button dash-button-primary" id="btnNuevoProducto"><svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#plus"></use></svg> Nuevo producto</button>
+            </div>
+            <div class="admin-product-filter-panel">
+                <div class="admin-filters" role="group" aria-label="Filtros de productos">
+                    <div class="admin-field">
+                        <label for="searchProduct">Buscar</label>
+                        <div class="admin-search"><svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#search"></use></svg><input type="search" class="form-control" id="searchProduct" placeholder="Nombre, SKU o categoría"></div>
+                    </div>
+                    <div class="admin-field">
+                        <label for="filterCategory">Categoría</label>
+                        <select class="form-select" id="filterCategory">
+                            <option value="">Todas las categorías</option>
+                        </select>
+                    </div>
+                    <div class="admin-field">
+                        <label for="filterExpiry">Caducidad</label>
+                        <select class="form-select" id="filterExpiry">
+                            <option value="">Cualquier caducidad</option>
+                            <option value="soon">Por caducar (30 días)</option>
+                            <option value="expired">Ya caducaron</option>
+                        </select>
+                    </div>
+                    <fieldset id="stockRangeFields" class="admin-stock-range">
+                        <legend>Stock (unidades)</legend>
+                        <div class="admin-range-pair">
+                            <label class="admin-field">Desde <input class="form-control" id="filterStockMin" type="number" min="0" step="1" inputmode="numeric" aria-describedby="stockRangeError"></label>
+                            <label class="admin-field">Hasta <input class="form-control" id="filterStockMax" type="number" min="0" step="1" inputmode="numeric" aria-describedby="stockRangeError"></label>
+                        </div>
+                        <p class="admin-range-error" id="stockRangeError" role="status" hidden></p>
+                    </fieldset>
+                </div>
+                <details class="admin-product-ranges">
+                    <summary>
+                        <svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#sliders-horizontal"></use></svg>
+                        <span>Rango de precio</span>
+                        <span class="admin-range-count" id="productRangeCount" hidden>Activo</span>
+                        <svg class="dash-icon admin-range-chevron" aria-hidden="true"><use href="../assets/images/store-icons.svg#chevron-down"></use></svg>
+                    </summary>
+                    <div class="admin-range-fields">
+                        <fieldset>
+                            <legend>Precio (S/)</legend>
+                            <div class="admin-range-pair">
+                                <label class="admin-field">Desde <input class="form-control" id="filterPriceMin" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                                <label class="admin-field">Hasta <input class="form-control" id="filterPriceMax" type="number" min="0" step="0.01" inputmode="decimal"></label>
+                            </div>
+                        </fieldset>
+                        <button type="button" class="dash-button" id="clearProductRanges" disabled>Limpiar precio</button>
+                    </div>
+                    <p class="admin-range-error" id="productRangeError" role="status" hidden></p>
+                </details>
+                <details class="admin-product-ranges">
+                    <summary>
+                        <svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#sliders-horizontal"></use></svg>
+                        <span>Rangos de fechas</span>
+                        <span class="admin-range-count" id="productDateRangeCount" hidden></span>
+                        <svg class="dash-icon admin-range-chevron" aria-hidden="true"><use href="../assets/images/store-icons.svg#chevron-down"></use></svg>
+                    </summary>
+                    <div class="admin-range-fields admin-date-ranges">
+                        <fieldset>
+                            <legend>Fecha de ingreso</legend>
+                            <div class="admin-range-pair">
+                                <label class="admin-field">Desde <input class="form-control" id="filterEntryFrom" type="date" aria-describedby="entryRangeError"></label>
+                                <label class="admin-field">Hasta <input class="form-control" id="filterEntryTo" type="date" aria-describedby="entryRangeError"></label>
+                            </div>
+                            <p class="admin-range-error" id="entryRangeError" role="status" hidden></p>
+                        </fieldset>
+                        <fieldset>
+                            <legend>Fecha de caducidad</legend>
+                            <div class="admin-range-pair">
+                                <label class="admin-field">Desde <input class="form-control" id="filterExpiryFrom" type="date" aria-describedby="expiryRangeError"></label>
+                                <label class="admin-field">Hasta <input class="form-control" id="filterExpiryTo" type="date" aria-describedby="expiryRangeError"></label>
+                            </div>
+                            <p class="admin-range-error" id="expiryRangeError" role="status" hidden></p>
+                        </fieldset>
+                        <button type="button" class="dash-button" id="clearDateRanges" disabled>Limpiar fechas</button>
+                    </div>
+                </details>
+            </div>
+            <div class="admin-product-results">
+                <p class="admin-result-count" id="productResultCount" role="status"></p>
+                <button type="button" class="dash-button dash-button-small" id="clearAllProductFilters">Limpiar filtros</button>
+            </div>
+            <p class="admin-table-hint">Desliza la tabla para ver todas las columnas.</p>
+            <div class="table-responsive admin-table-wrap" role="region" aria-labelledby="adminListHeading" tabindex="0">
+                <table class="table admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">ID</th><th scope="col">Imagen</th><th scope="col">SKU</th><th scope="col">Nombre</th><th scope="col">Categoría</th>
+                            <th scope="col"><button type="button" class="admin-sort-button" data-product-sort="price">Precio <span aria-hidden="true">↕</span></button></th>
+                            <th scope="col"><button type="button" class="admin-sort-button" data-product-sort="stock">Stock <span aria-hidden="true">↕</span></button></th>
+                            <th scope="col"><button type="button" class="admin-sort-button" data-product-sort="fechaIngreso">Fecha de ingreso <span aria-hidden="true">↕</span></button></th>
+                            <th scope="col"><button type="button" class="admin-sort-button" data-product-sort="fechaCaducidad">Fecha de caducidad <span aria-hidden="true">↕</span></button></th>
+                            <th scope="col">Estado</th><th scope="col">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable">
+                        <tr><td colspan="11"><span class="dash-empty" role="status">Cargando productos…</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
 
     <!-- Modal Producto -->
-    <div class="modal fade" id="productModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
+    <div class="modal fade product-editor" id="productModal" tabindex="-1" aria-labelledby="modalTitle">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+            <form class="modal-content" id="productForm">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modalTitle">Nuevo Producto</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <div class="editor-title">
+                        <span class="editor-title-mark"><svg class="editor-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#package"></use></svg></span>
+                        <h2 class="modal-title" id="modalTitle" tabindex="-1">Nuevo producto</h2>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar editor"></button>
                 </div>
+
                 <div class="modal-body">
-                    <!-- Alert container -->
-                    <div id="modalAlertContainer"></div>
+                    <div id="modalAlertContainer" aria-live="polite"></div>
+                    <input type="hidden" id="productId">
 
-                    <form id="productForm">
-                        <input type="hidden" id="productId">
-                        
-                        <div class="row">
-                            <div class="col-md-8">
-                                <div class="mb-3">
-                                    <label class="form-label">Nombre del Producto *</label>
-                                    <input type="text" class="form-control" id="productName" required>
+                    <div class="editor-layout">
+                        <div class="editor-fields">
+                            <section class="editor-section" aria-labelledby="editorProductDetails">
+                                <h3 id="editorProductDetails">Datos del producto</h3>
+                                <div class="editor-field-grid">
+                                    <div class="editor-field editor-span">
+                                        <label for="productName">Nombre del producto <span aria-hidden="true">*</span></label>
+                                        <input type="text" class="form-control" id="productName" maxlength="200" required>
+                                    </div>
+                                    <div class="editor-field">
+                                        <label for="productCategory">Categoría <span aria-hidden="true">*</span></label>
+                                        <select class="form-select" id="productCategory" required>
+                                            <option value="">Seleccionar categoría</option>
+                                        </select>
+                                    </div>
+                                    <div class="editor-field">
+                                        <label for="productSku">SKU</label>
+                                        <input type="text" class="form-control" id="productSku" placeholder="PROD-001" maxlength="100">
+                                    </div>
+                                    <div class="editor-field">
+                                        <label for="productPresentation">Presentación</label>
+                                        <input type="text" class="form-control" id="productPresentation" placeholder="Caja de 10 tabletas" maxlength="100">
+                                    </div>
+                                    <div class="editor-field">
+                                        <label for="productPrincipioActivo">Principio activo</label>
+                                        <input type="text" class="form-control" id="productPrincipioActivo" maxlength="200">
+                                    </div>
+                                    <div class="editor-field editor-span">
+                                        <label for="productDescription">Descripción</label>
+                                        <textarea class="form-control" id="productDescription" rows="2"></textarea>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label class="form-label">SKU</label>
-                                    <input type="text" class="form-control" id="productSku" 
-                                           placeholder="PROD-001">
+                            </section>
+
+                            <section class="editor-section" aria-labelledby="editorInventory">
+                                <h3 id="editorInventory">Precio e inventario</h3>
+                                <div class="editor-field-grid editor-inventory">
+                                    <div class="editor-field">
+                                        <label for="productPrice">Precio <span aria-hidden="true">*</span></label>
+                                        <div class="input-group">
+                                            <span class="input-group-text" id="editorCurrency">S/</span>
+                                            <input type="number" class="form-control" id="productPrice" step="0.01" min="0" aria-describedby="editorCurrency" required>
+                                        </div>
+                                    </div>
+                                    <div class="editor-field">
+                                        <label for="productStock">Stock <span aria-hidden="true">*</span></label>
+                                        <input type="number" class="form-control" id="productStock" min="0" step="1" required>
+                                    </div>
+                                    <div class="editor-field">
+                                        <label for="productStatus">Estado</label>
+                                        <select class="form-select" id="productStatus">
+                                            <option value="true">Activo</option>
+                                            <option value="false">Inactivo</option>
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">Categoría *</label>
-                                    <select class="form-select" id="productCategory" required>
-                                        <option value="">Seleccionar categoría</option>
-                                        <option value="Analgésicos">Analgésicos</option>
-                                        <option value="Vitaminas">Vitaminas</option>
-                                        <option value="Primeros Auxilios">Primeros Auxilios</option>
-                                        <option value="Protección">Protección</option>
-                                        <option value="Equipos">Equipos</option>
-                                        <option value="Medicamentos">Medicamentos</option>
-                                        <option value="Gastroenterología">Gastroenterología</option>
-                                        <option value="Respiratorio">Respiratorio</option>
-                                        <option value="Antivirales">Antivirales</option>
-                                        <option value="Dermatología">Dermatología</option>
-                                    </select>
+                                <div class="editor-inventory editor-product-dates">
+                                    <div class="editor-field">
+                                        <label for="productEntryDate">Fecha de ingreso</label>
+                                        <input class="form-control" type="date" id="productEntryDate">
+                                    </div>
+                                    <div class="editor-field">
+                                        <label for="productExpiryDate">Fecha de caducidad</label>
+                                        <input class="form-control" type="date" id="productExpiryDate">
+                                        <small id="productExpiryTestNotice" hidden>Fecha ficticia cargada como dato de prueba.</small>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label class="form-label">Presentación</label>
-                                    <input type="text" class="form-control" id="productPresentation" 
-                                           placeholder="Ej: Caja x 10 tabletas">
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label class="form-label">Precio (S/.) *</label>
-                                    <input type="number" class="form-control" id="productPrice" 
-                                           step="0.01" min="0" required>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label class="form-label">Stock *</label>
-                                    <input type="number" class="form-control" id="productStock" 
-                                           min="0" required>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="mb-3">
-                                    <label class="form-label">Estado</label>
-                                    <select class="form-select" id="productStatus">
-                                        <option value="true">Activo</option>
-                                        <option value="false">Inactivo</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">Principio Activo</label>
-                            <input type="text" class="form-control" id="productPrincipioActivo" 
-                                   placeholder="Ej: PARACETAMOL">
+                            </section>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Descripción</label>
-                            <textarea class="form-control" id="productDescription" rows="3"></textarea>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">URL de Imagen</label>
-                            <input type="text" class="form-control" id="productImage" 
-                                   placeholder="/img_1.png">
-                            <small class="text-muted">Ruta relativa de la imagen (ej: /img_1.png)</small>
-                        </div>
-                    </form>
+                        <section class="editor-preview" aria-labelledby="editorPreviewTitle">
+                            <h3 id="editorPreviewTitle">Vista previa</h3>
+                            <div class="editor-preview-card">
+                                <div class="editor-media">
+                                    <img id="editorImagePreview" alt="" hidden>
+                                    <span id="editorImageFallback" class="editor-media-fallback"><svg class="editor-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#package"></use></svg><span>Sin foto</span></span>
+                                    <span class="editor-state" id="editorPreviewState" data-state="active">Activo</span>
+                                </div>
+                                <div class="editor-preview-body">
+                                    <span id="editorPreviewCategory" class="editor-category" hidden></span>
+                                    <p id="editorPreviewName" class="editor-product-name">Nombre del producto</p>
+                                    <p id="editorPreviewPresentation" class="editor-presentation" hidden></p>
+                                    <div class="editor-preview-meta">
+                                        <strong id="editorPreviewPrice">Precio por confirmar</strong>
+                                        <span id="editorPreviewStock">Stock sin indicar</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="editor-image-controls">
+                                <label for="productPhotoFile">Subir foto</label>
+                                <input type="file" class="form-control" id="productPhotoFile" accept=".jpg,.jpeg,.png" aria-describedby="editorUploadHint editorUploadStatus">
+                                <p class="editor-upload-hint" id="editorUploadHint">JPG o PNG, hasta 5 MB y 4096 × 4096 píxeles.</p>
+                                <p class="editor-upload-status" id="editorUploadStatus" role="status" hidden></p>
+                            </div>
+                            <div class="editor-image-controls">
+                                <label for="productImage">Ruta de la foto</label>
+                                <input type="text" class="form-control" id="productImage" maxlength="500" placeholder="/img_1.png" spellcheck="false">
+                            </div>
+                            <div class="editor-image-actions">
+                                <button class="btn editor-button-light" type="button" id="editorBrowseImages" aria-expanded="false" aria-controls="editorGallery"><svg class="editor-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#menu"></use></svg> Elegir foto</button>
+                                <button class="btn editor-button-quiet" type="button" id="editorRemoveImage" disabled>Quitar foto</button>
+                            </div>
+
+                            <div id="editorGallery" class="editor-gallery" hidden>
+                                <label for="editorImageSearch">Buscar foto</label>
+                                <input type="search" class="form-control" id="editorImageSearch" placeholder="Archivo o producto">
+                                <div class="editor-gallery-grid" id="editorGalleryGrid"></div>
+                                <div class="editor-gallery-nav">
+                                    <button class="btn editor-button-light" type="button" id="editorImagesPrevious">Anterior</button>
+                                    <span id="editorImagesCount" role="status"></span>
+                                    <button class="btn editor-button-light" type="button" id="editorImagesNext">Siguiente</button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
                 </div>
+
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-primary" id="saveBtn">
-                        <i class="fas fa-save"></i> Guardar
-                    </button>
+                    <span id="editorDirty" class="editor-dirty" hidden>Cambios sin guardar</span>
+                    <button type="button" class="btn editor-button-light" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn editor-button-save" id="saveBtn">Guardar producto</button>
                 </div>
-            </div>
+            </form>
         </div>
     </div>
 
+
     <!-- Scripts - ORDEN IMPORTANTE -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../assets/js/api-config.js"></script>
-    <script src="../assets/js/data.js"></script>
+    <script src="../assets/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/api-config.js?v=4"></script>
+    <script src="../assets/js/store-product-image.js?v=3"></script>
+    <script src="../assets/js/product-dates.js"></script>
+    <script src="../assets/js/data.js?v=2"></script>
     <script src="../assets/js/app.js"></script>
+    <script src="../assets/js/product-editor.js?v=4"></script>
     
     <script>
         
         // Variables globales
         let productos = [];
         let productosFiltrados = [];
+        let savedCategories = [];
         let productModal;
 
         // Verificar autenticación al cargar
@@ -386,11 +368,23 @@
             // Configurar event listeners
             setupEventListeners();
 
+            const params = new URLSearchParams(window.location.search);
+            document.getElementById('searchProduct').value = params.get('search') ?? '';
+            const stock = params.get('stock');
+            if (stock === 'low' || stock === 'out') {
+                const [min, max] = productRanges.stock;
+                min.value = stock === 'low' ? '1' : '0';
+                max.value = stock === 'low' ? '9' : '0';
+            }
+
+            const expiry = params.get('expiry');
+            if (expiry === 'soon' || expiry === 'expired') {
+                document.getElementById('filterExpiry').value = expiry;
+            }
+
             // Cargar productos desde el backend
             await loadProducts();
 
-            // Cargar categorías para el filtro
-            loadCategories();
         });
 
         // Configurar todos los event listeners
@@ -398,12 +392,35 @@
             // Búsqueda y filtros
             document.getElementById('searchProduct').addEventListener('input', filterProducts);
             document.getElementById('filterCategory').addEventListener('change', filterProducts);
+            document.getElementById('filterExpiry').addEventListener('change', filterProducts);
+            for (const button of expiryMetrics) {
+                button.addEventListener('click', () => {
+                    const filter = document.getElementById('filterExpiry');
+                    filter.value = filter.value === button.dataset.expiryFilter ? '' : button.dataset.expiryFilter;
+                    filterProducts();
+                });
+            }
+            for (const range of Object.values(productRanges)) {
+                for (const input of range) input.addEventListener('input', filterProducts);
+            }
+            document.getElementById('clearProductRanges').addEventListener('click', () => {
+                for (const input of productRanges.price) input.value = '';
+                filterProducts();
+            });
+            document.getElementById('clearDateRanges').addEventListener('click', () => {
+                for (const input of [...productRanges.entry, ...productRanges.expiry]) input.value = '';
+                filterProducts();
+            });
+            document.getElementById('clearAllProductFilters').addEventListener('click', clearAllProductFilters);
+            for (const button of productSortButtons) {
+                button.addEventListener('click', () => cycleProductSort(button.dataset.productSort));
+            }
 
             // Botón nuevo producto
             document.getElementById('btnNuevoProducto').addEventListener('click', openNewProductModal);
 
             // Botón guardar en modal
-            document.getElementById('saveBtn').addEventListener('click', saveProduct);
+            document.getElementById('productForm').addEventListener('submit', saveProduct);
 
             // Botón logout
             document.getElementById('logoutBtn').addEventListener('click', logout);
@@ -417,13 +434,12 @@
         // Mostrar alertas en el modal
         function showModalAlert(message, type = 'danger') {
             const container = document.getElementById('modalAlertContainer');
-            container.innerHTML = `
-                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
-                    <i class="fas fa-${type === 'danger' ? 'exclamation-circle' : 'check-circle'}"></i>
-                    ${message}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            `;
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-' + type;
+            alert.setAttribute('role', 'alert');
+            alert.textContent = message;
+            container.replaceChildren(alert);
+            container.scrollIntoView({ block: 'start' });
         }
 
         // Mostrar notificación toast
@@ -446,24 +462,25 @@
             try {
                 showLoading(true);
                 
-                productos = await ProductAPI.getAllProducts();
-                productosFiltrados = productos;
-                
-                renderProducts();
+                [productos, savedCategories] = await Promise.all([
+                    ProductAPI.getAllProducts(),
+                    ProductAPI.getCategories().catch(() => savedCategories)
+                ]);
+                loadCategories();
+                filterProducts();
                 updateStats();
                 showLoading(false);
             } catch (error) {
                 console.error('✗ Error al cargar productos:', error);
+                document.getElementById('productResultCount').textContent = '';
                 showLoading(false);
                 
                 const tbody = document.getElementById('productsTable');
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="9" class="text-center text-danger">
+                        <td colspan="11" class="text-center text-danger">
                             <i class="fas fa-exclamation-triangle"></i> 
-                            Error al cargar productos: ${error.message}
-                            <br>
-                            <small>Verifica que el backend esté corriendo en http://localhost:8080</small>
+                            No se pudieron cargar los productos. Recarga la página para volver a intentarlo.
                         </td>
                     </tr>
                 `;
@@ -471,14 +488,14 @@
         }
 
         // Renderizar productos en la tabla
-        function renderProducts() {
+        function renderProducts(expiryRange) {
             const tbody = document.getElementById('productsTable');
             
             if (productosFiltrados.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="9" class="text-center text-muted">
-                            <i class="fas fa-inbox"></i> No se encontraron productos
+                        <td colspan="11" class="text-center text-muted">
+                            <i class="fas fa-inbox"></i> No hay productos que coincidan con los filtros
                         </td>
                     </tr>
                 `;
@@ -486,38 +503,39 @@
             }
             
             tbody.innerHTML = productosFiltrados.map(producto => {
-                const imagenUrl = producto.imageUrl 
-                    ? `../assets/images${producto.imageUrl}` 
-                    : 'https://via.placeholder.com/50?text=Sin+Imagen';
+                const imagenUrl = getStoreProductImage(producto.imageUrl, '../');
+                const thumbnail = imagenUrl || productArtwork(producto, true);
+                const categoryLabel = document.createElement('span');
+                categoryLabel.className = 'badge bg-secondary';
+                categoryLabel.textContent = producto.categoria || '—';
                 
                 return `
                     <tr>
                         <td>${producto.id}</td>
                         <td>
-                            <img src="${imagenUrl}" 
-                                 class="product-img" 
-                                 alt="${producto.name}"
-                                 onerror="this.src='https://via.placeholder.com/50?text=Error'">
+                            <img src="${thumbnail}" class="product-img" alt="${imagenUrl ? '' : 'Imagen de referencia'}" loading="lazy">
                         </td>
                         <td>${producto.sku || '-'}</td>
                         <td>${producto.name}</td>
-                        <td><span class="badge bg-secondary">${producto.categoria}</span></td>
-                        <td class="fw-bold">S/. ${producto.price.toFixed(2)}</td>
+                        <td>${categoryLabel.outerHTML}</td>
+                        <td class="fw-bold">${producto.price > 0 ? 'S/. ' + producto.price.toFixed(2) : 'Por confirmar'}</td>
                         <td>
                             <span class="badge ${getStockBadgeClass(producto.stock)}">
                                 ${producto.stock}
                             </span>
                         </td>
+                        <td class="admin-product-date">${formatProductDate(producto.fechaIngreso || producto.creadoEn, 'Sin registrar')}</td>
+                        <td class="admin-product-date">${formatExpiryDate(producto.fechaCaducidad, expiryRange)}${producto.fechaCaducidadDePrueba ? ' <span class="badge bg-secondary" title="Fecha de caducidad ficticia">Prueba</span>' : ''}</td>
                         <td>
                             <span class="badge ${producto.activo ? 'bg-success' : 'bg-danger'}">
                                 ${producto.activo ? 'Activo' : 'Inactivo'}
                             </span>
                         </td>
                         <td>
-                            <button class="btn btn-sm btn-primary" onclick="editProduct(${producto.id})" title="Editar">
+                            <button class="btn btn-sm btn-primary" onclick="editProduct(${producto.id})" title="Editar" aria-label="Editar">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <button class="btn btn-sm btn-danger" onclick="deleteProduct(${producto.id})" title="Eliminar">
+                            <button class="btn btn-sm btn-danger" onclick="deleteProduct(${producto.id})" title="Eliminar" aria-label="Eliminar">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </td>
@@ -526,11 +544,18 @@
             }).join('');
         }
 
-        // Obtener clase de badge según el stock
+        function stockLevel(stock) {
+            if (stock === 0) return 'out';
+            if (stock > 0 && stock < 10) return 'low';
+            return 'available';
+        }
+
         function getStockBadgeClass(stock) {
-            if (stock === 0) return 'bg-danger';
-            if (stock < 10) return 'bg-warning text-dark';
-            return 'bg-success';
+            return {
+                out: 'bg-danger',
+                low: 'bg-warning text-dark',
+                available: 'bg-success'
+            }[stockLevel(stock)];
         }
 
         // Actualizar estadísticas
@@ -539,50 +564,184 @@
             document.getElementById('activeProducts').textContent = 
                 productos.filter(p => p.activo).length;
             document.getElementById('lowStock').textContent = 
-                productos.filter(p => p.stock > 0 && p.stock < 10).length;
+                productos.filter(p => stockLevel(p.stock) === 'low').length;
             document.getElementById('outOfStock').textContent = 
-                productos.filter(p => p.stock === 0).length;
+                productos.filter(p => stockLevel(p.stock) === 'out').length;
+            const range = productDates.expiryRange();
+            const statuses = productos.map(product => productDates.expiryStatus(product.fechaCaducidad, range));
+            document.getElementById('expirySoonCount').textContent = statuses.filter(status => status === 'soon').length;
+            document.getElementById('expiryExpiredCount').textContent = statuses.filter(status => status === 'expired').length;
         }
 
         // Cargar categorías únicas para el filtro
+        function categoryNames() {
+            return [...new Set([...savedCategories, ...productos.map(p => p.categoria)].filter(Boolean))]
+                .sort((a, b) => a.localeCompare(b, 'es'));
+        }
+
         function loadCategories() {
-            const categoriasSet = new Set(productos.map(p => p.categoria));
+            const names = categoryNames();
             const select = document.getElementById('filterCategory');
             
-            // Limpiar opciones excepto la primera
+            const selected = select.value;
             select.innerHTML = '<option value="">Todas las categorías</option>';
             
-            Array.from(categoriasSet).sort().forEach(categoria => {
+            names.forEach(categoria => {
                 const option = document.createElement('option');
                 option.value = categoria;
                 option.textContent = categoria;
                 select.appendChild(option);
             });
+            if (names.includes(selected)) select.value = selected;
         }
 
-        // Filtrar productos
+        const productRanges = {
+            price: ['filterPriceMin', 'filterPriceMax'].map(id => document.getElementById(id)),
+            stock: ['filterStockMin', 'filterStockMax'].map(id => document.getElementById(id)),
+            entry: ['filterEntryFrom', 'filterEntryTo'].map(id => document.getElementById(id)),
+            expiry: ['filterExpiryFrom', 'filterExpiryTo'].map(id => document.getElementById(id))
+        };
+        const productSortButtons = document.querySelectorAll('[data-product-sort]');
+        const expiryMetrics = document.querySelectorAll('[data-expiry-filter]');
+        let productSort = { field: '', direction: 0 };
+
+        function cycleProductSort(field) {
+            const direction = productSort.field !== field ? 1
+                : productSort.direction === 1 ? -1 : 0;
+            productSort = { field: direction ? field : '', direction };
+            for (const button of productSortButtons) {
+                const column = button.closest('th');
+                const selected = button.dataset.productSort === productSort.field;
+                button.lastElementChild.textContent = selected ? (direction === 1 ? '↑' : '↓') : '↕';
+                if (selected) column.setAttribute('aria-sort', direction === 1 ? 'ascending' : 'descending');
+                else column.removeAttribute('aria-sort');
+            }
+            filterProducts();
+        }
+
+        function formatProductDate(value, empty) {
+            const date = productDates.dateValue(value);
+            return date ? date.split('-').reverse().join('/') : empty;
+        }
+
+        function formatExpiryDate(value, range) {
+            const date = formatProductDate(value, 'Sin registrar');
+            const status = productDates.expiryStatus(value, range);
+            if (!status) return date;
+
+            const expired = status === 'expired';
+            const label = expired ? 'Caducado' : 'Por caducar';
+            const color = expired ? 'bg-danger' : 'bg-warning';
+            return `<span class="badge ${color}" title="${label}"><span class="visually-hidden">${label}: </span>${date}</span>`;
+        }
+
+        function productValue(product, field) {
+            if (field === 'fechaIngreso') return productDates.dateValue(product.fechaIngreso || product.creadoEn) || null;
+            if (field === 'fechaCaducidad') return productDates.dateValue(product.fechaCaducidad) || null;
+            const value = product[field];
+            return Number.isFinite(value) && (field !== 'price' || value > 0) ? value : null;
+        }
+
+        function compareProducts(first, second) {
+            const { field, direction } = productSort;
+            const a = productValue(first, field);
+            const b = productValue(second, field);
+            if (a === b) return 0;
+            if (a === null) return 1;
+            if (b === null) return -1;
+            return a < b ? -direction : direction;
+        }
+
+        function readProductRange([min, max]) {
+            const isDate = min.type === 'date';
+            const lower = min.value ? (isDate ? min.value : min.valueAsNumber) : null;
+            const upper = max.value ? (isDate ? max.value : max.valueAsNumber) : null;
+            const invalid = !min.validity.valid || !max.validity.valid
+                || (lower !== null && upper !== null && lower > upper);
+            return { lower, upper, invalid, active: lower !== null || upper !== null };
+        }
+
+        function matchesProductRange(value, { active, lower, upper }) {
+            return !active || (value !== null
+                && (lower === null || value >= lower)
+                && (upper === null || value <= upper));
+        }
+
+        function showRangeError(id, invalid, message = 'Ingresa valores válidos. El mínimo no debe superar el máximo.') {
+            const error = document.getElementById(id);
+            error.hidden = !invalid;
+            error.textContent = invalid ? message : '';
+        }
+
+        function clearAllProductFilters() {
+            document.getElementById('searchProduct').value = '';
+            document.getElementById('filterCategory').value = '';
+            document.getElementById('filterExpiry').value = '';
+            for (const input of Object.values(productRanges).flat()) input.value = '';
+
+            const url = new URL(window.location.href);
+            for (const parameter of ['search', 'stock', 'expiry']) url.searchParams.delete(parameter);
+            if (url.href !== window.location.href) history.replaceState(history.state, '', url);
+            filterProducts();
+        }
+
         function filterProducts() {
-            const searchTerm = document.getElementById('searchProduct').value.toLowerCase();
+            const searchTerm = document.getElementById('searchProduct').value.trim().toLowerCase();
             const selectedCategory = document.getElementById('filterCategory').value;
+            const selectedExpiry = document.getElementById('filterExpiry').value;
+            for (const button of expiryMetrics) {
+                button.setAttribute('aria-pressed', String(button.dataset.expiryFilter === selectedExpiry));
+            }
+            const expiryRange = productDates.expiryRange();
+            const stockRange = readProductRange(productRanges.stock);
+            const priceRange = readProductRange(productRanges.price);
+            const entryRange = readProductRange(productRanges.entry);
+            const expirationRange = readProductRange(productRanges.expiry);
+            const invalidDates = entryRange.invalid || expirationRange.invalid;
+            const invalidRange = priceRange.invalid || stockRange.invalid || invalidDates;
+            showRangeError('stockRangeError', stockRange.invalid);
+            showRangeError('productRangeError', priceRange.invalid);
+            const dateError = 'Ingresa fechas válidas. Desde debe ser anterior o igual a Hasta.';
+            showRangeError('entryRangeError', entryRange.invalid, dateError);
+            showRangeError('expiryRangeError', expirationRange.invalid, dateError);
+            const activeDates = Number(entryRange.active) + Number(expirationRange.active);
+            const activeDateCount = document.getElementById('productDateRangeCount');
+            activeDateCount.hidden = !activeDates;
+            activeDateCount.textContent = activeDates === 1 ? '1 activo' : '2 activos';
+            document.getElementById('clearDateRanges').disabled = !activeDates && !invalidDates;
+            document.getElementById('productRangeCount').hidden = !priceRange.active;
+            document.getElementById('clearProductRanges').disabled = !priceRange.active && !priceRange.invalid;
             
             productosFiltrados = productos.filter(p => {
                 const matchesSearch = p.name.toLowerCase().includes(searchTerm) || 
-                                     p.categoria.toLowerCase().includes(searchTerm) ||
+                                     (p.categoria || '').toLowerCase().includes(searchTerm) ||
                                      (p.sku && p.sku.toLowerCase().includes(searchTerm));
                 const matchesCategory = !selectedCategory || p.categoria === selectedCategory;
                 
-                return matchesSearch && matchesCategory;
+                const matchesStock = matchesProductRange(productValue(p, 'stock'), stockRange);
+                return !invalidRange && matchesSearch && matchesCategory && matchesStock
+                    && (!selectedExpiry || productDates.expiryStatus(p.fechaCaducidad, expiryRange) === selectedExpiry)
+                    && matchesProductRange(productValue(p, 'price'), priceRange)
+                    && matchesProductRange(productValue(p, 'fechaIngreso'), entryRange)
+                    && matchesProductRange(productValue(p, 'fechaCaducidad'), expirationRange);
             });
+            if (productSort.direction) productosFiltrados.sort(compareProducts);
             
-            renderProducts();
+            const count = productosFiltrados.length;
+            document.getElementById('productResultCount').textContent = count === 1 ? '1 producto' : count + ' productos';
+            renderProducts(expiryRange);
         }
 
         // Abrir modal para nuevo producto
         function openNewProductModal() {
             document.getElementById('productForm').reset();
             document.getElementById('productId').value = '';
-            document.getElementById('modalTitle').textContent = 'Nuevo Producto';
+            document.getElementById('productExpiryTestNotice').hidden = true;
+            document.getElementById('productEntryDate').value = productDates.today();
+            productEditor.setCategories(productos, '', savedCategories);
+            document.getElementById('modalTitle').textContent = 'Nuevo producto';
             document.getElementById('modalAlertContainer').innerHTML = '';
+            productEditor.prepare(productos, document.activeElement);
             productModal.show();
         }
 
@@ -596,17 +755,21 @@
                 document.getElementById('productId').value = producto.id;
                 document.getElementById('productName').value = producto.name;
                 document.getElementById('productSku').value = producto.sku || '';
-                document.getElementById('productCategory').value = producto.categoria;
+                productEditor.setCategories(productos, producto.categoria, savedCategories);
                 document.getElementById('productPresentation').value = producto.presentacion || '';
                 document.getElementById('productPrice').value = producto.price;
                 document.getElementById('productStock').value = producto.stock;
-                document.getElementById('productStatus').value = producto.activo.toString();
+                document.getElementById('productStatus').value = String(producto.activo !== false);
+                document.getElementById('productEntryDate').value = productDates.dateValue(producto.fechaIngreso || producto.creadoEn);
+                document.getElementById('productExpiryDate').value = productDates.dateValue(producto.fechaCaducidad);
+                document.getElementById('productExpiryTestNotice').hidden = !producto.fechaCaducidadDePrueba;
                 document.getElementById('productPrincipioActivo').value = producto.principioActivo || '';
                 document.getElementById('productDescription').value = producto.description || '';
                 document.getElementById('productImage').value = producto.imageUrl || '';
                 
-                document.getElementById('modalTitle').textContent = 'Editar Producto';
+                document.getElementById('modalTitle').textContent = 'Editar producto';
                 document.getElementById('modalAlertContainer').innerHTML = '';
+                productEditor.prepare(productos, document.activeElement);
                 productModal.show();
             } catch (error) {
                 console.error('Error al cargar producto:', error);
@@ -616,28 +779,34 @@
         }
 
         // Guardar producto (crear o actualizar)
-        async function saveProduct() {
+        async function saveProduct(event) {
+            event.preventDefault();
+            if (document.getElementById('saveBtn').disabled) return;
             
             // Limpiar alertas previas
             document.getElementById('modalAlertContainer').innerHTML = '';
             
             // Validar formulario
             const form = document.getElementById('productForm');
+            if (form.getAttribute('aria-busy') === 'true') return;
             if (!form.checkValidity()) {
                 form.reportValidity();
                 return;
             }
             
             const id = document.getElementById('productId').value;
+            const optionalText = field => document.getElementById(field).value.trim() || (id ? '' : null);
             const productData = {
                 name: document.getElementById('productName').value.trim(),
-                sku: document.getElementById('productSku').value.trim() || null,
+                sku: optionalText('productSku'),
                 categoria: document.getElementById('productCategory').value,
-                presentacion: document.getElementById('productPresentation').value.trim() || null,
+                presentacion: optionalText('productPresentation'),
                 price: parseFloat(document.getElementById('productPrice').value),
                 stock: parseInt(document.getElementById('productStock').value),
                 activo: document.getElementById('productStatus').value === 'true',
-                principioActivo: document.getElementById('productPrincipioActivo').value.trim() || null,
+                fechaIngreso: document.getElementById('productEntryDate').value || null,
+                fechaCaducidad: document.getElementById('productExpiryDate').value || null,
+                principioActivo: optionalText('productPrincipioActivo'),
                 description: document.getElementById('productDescription').value.trim() || null,
                 imageUrl: document.getElementById('productImage').value.trim() || null
             };
@@ -646,22 +815,24 @@
                 // Deshabilitar botón mientras se procesa
                 const saveBtn = document.getElementById('saveBtn');
                 saveBtn.disabled = true;
+                form.setAttribute('aria-busy', 'true');
                 saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
                 
+                const payload = productEditor.buildPayload(productData);
                 if (id) {
                     // Actualizar producto existente
-                    await ProductAPI.updateProduct(id, productData);
+                    await ProductAPI.updateProduct(id, payload);
                     showNotification('Producto actualizado exitosamente', 'success');
                 } else {
                     // Crear nuevo producto
-                    await ProductAPI.createProduct(productData);
+                    await ProductAPI.createProduct(payload);
                     showNotification('Producto creado exitosamente', 'success');
                 }
                 
                 // Recargar productos
                 await loadProducts();
                 
-                // Cerrar modal
+                form.removeAttribute('aria-busy');
                 productModal.hide();
                 form.reset();
                 
@@ -671,8 +842,9 @@
             } finally {
                 // Restaurar botón
                 const saveBtn = document.getElementById('saveBtn');
+                form.removeAttribute('aria-busy');
                 saveBtn.disabled = false;
-                saveBtn.innerHTML = '<i class="fas fa-save"></i> Guardar';
+                saveBtn.textContent = 'Guardar producto';
             }
         }
 

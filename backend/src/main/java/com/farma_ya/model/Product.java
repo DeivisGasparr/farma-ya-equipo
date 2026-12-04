@@ -1,7 +1,9 @@
 package com.farma_ya.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -45,6 +47,15 @@ public class Product {
 
     @Column(name = "creado_en")
     private LocalDateTime creadoEn = LocalDateTime.now();
+
+    @Column(name = "fecha_ingreso")
+    private LocalDate fechaIngreso;
+
+    @Column(name = "fecha_caducidad")
+    private LocalDate fechaCaducidad;
+
+    @Column(name = "fecha_caducidad_de_prueba", nullable = false)
+    private boolean fechaCaducidadDePrueba;
 
     // Constructores
     public Product() {
@@ -145,6 +156,31 @@ public class Product {
 
     public void setCreadoEn(LocalDateTime creadoEn) {
         this.creadoEn = creadoEn;
+    }
+
+    public LocalDate getFechaIngreso() {
+        return fechaIngreso;
+    }
+
+    public void setFechaIngreso(LocalDate fechaIngreso) {
+        this.fechaIngreso = fechaIngreso;
+    }
+
+    public LocalDate getFechaCaducidad() {
+        return fechaCaducidad;
+    }
+
+    public void setFechaCaducidad(LocalDate fechaCaducidad) {
+        this.fechaCaducidad = fechaCaducidad;
+    }
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public boolean isFechaCaducidadDePrueba() {
+        return fechaCaducidadDePrueba;
+    }
+
+    public void setFechaCaducidadDePrueba(boolean fechaCaducidadDePrueba) {
+        this.fechaCaducidadDePrueba = fechaCaducidadDePrueba;
     }
 
     public Integer getStock() {
