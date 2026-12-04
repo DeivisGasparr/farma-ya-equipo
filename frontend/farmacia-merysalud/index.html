@@ -1,515 +1,122 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-type="place">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Farmacia Mery Salud - Tu farmacia de confianza en Breña. Encuentra medicamentos, vitaminas y productos de salud con delivery gratuito a domicilio.">
-    <meta name="keywords" content="farmacia, medicamentos, vitaminas, salud, delivery, Breña, Lima">
-    <meta name="author" content="Farmacia Mery Salud">
-    <meta name="robots" content="index, follow">
-    <title>Farmacia Mery Salud - Tu salud es nuestra prioridad</title>
-    
-    <!-- Preload critical resources -->
-    <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" as="style">
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style">
-    <link rel="preload" href="assets/css/styles.css" as="style">
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=300&h=200&fit=crop" as="image">
-    
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="assets/css/styles.css">
-    
-    <style>
-        /* Estilos específicos para home */
-        .hero-section {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 80px 0;
-        }
-        
-        .category-card {
-            transition: all 0.3s ease;
-            cursor: pointer;
-            border: 2px solid transparent;
-            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(248,249,250,0.9) 100%);
-            backdrop-filter: blur(10px);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        
-        .category-card:hover {
-            transform: translateY(-8px) scale(1.02);
-            border-color: #28a745;
-            box-shadow: 0 15px 35px rgba(40, 167, 69, 0.3);
-            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, rgba(34, 197, 94, 0.1) 100%);
-        }
-        
-        .category-icon {
-            width: 80px;
-            height: 80px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            margin: 0 auto 15px;
-            color: white;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-            transition: all 0.3s ease;
-        }
-        
-        .category-card:hover .category-icon {
-            transform: scale(1.1);
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
-        }
-        
-        .badge-stock {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            z-index: 10;
-        }
-        
-        .hero-image {
-            max-width: 100%;
-            height: auto;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Compra medicamentos, vitaminas y productos de cuidado diario en Farmacia Mery Salud, Breña.">
+    <meta name="page-type" content="place">
+    <meta name="site-kind" content="other">
+    <title>Farmacia Mery Salud | Farmacia en Breña</title>
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/storefront.css">
 </head>
-<body>
-    <!-- Skip link for accessibility -->
+<body class="storefront" data-store-page="home">
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
-    
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm" role="navigation" aria-label="Navegación principal">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="./index.html" aria-label="Ir a la página principal de Farmacia Mery Salud">
-                <i class="fas fa-clinic-medical text-success me-2 fs-4" aria-hidden="true"></i>
-                <span class="fw-bold text-success">Farmacia Mery Salud</span>
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Alternar navegación">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link active fw-semibold" href="./index.html" aria-current="page">
-                            <i class="fas fa-home" aria-hidden="true"></i> Inicio
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="./productos.html">
-                            <i class="fas fa-pills" aria-hidden="true"></i> Productos
-                        </a>
-                    </li>
+    <header class="store-header">
+        <div class="store-top"><div class="store-shell">
+            <span><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#map-pin"></use></svg> Breña, Lima</span>
+            <span><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#truck"></use></svg> Delivery gratis en Breña</span>
+        </div></div>
+        <div class="store-shell store-header-main">
+            <a class="store-brand" href="index.html"><span class="store-mark"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#plus"></use></svg></span><span>Mery Salud <small>Farmacia</small></span></a>
+            <form class="store-search" role="search" aria-label="Buscar en el catálogo" action="productos.html">
+                <label class="visually-hidden" for="storeSearch">Buscar productos</label>
+                <input id="storeSearch" name="search" type="search" placeholder="Busca medicamentos, vitaminas y más" required>
+                <button type="submit" aria-label="Buscar"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#search"></use></svg></button>
+            </form>
+            <div class="store-actions">
+                <div class="btn-login">
+                    <a class="store-action" href="login.html"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#user-round"></use></svg><span>Mi cuenta</span></a>
+                </div>
+                <div class="dropdown user-menu" style="display: none">
+                    <button class="store-action store-account" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#user-round"></use></svg><span class="user-name"></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="mis-pedidos.html">Mis pedidos</a></li>
+                        <li><button class="dropdown-item btn-logout" type="button">Cerrar sesión</button></li>
+                    </ul>
+                </div>
+                <a class="store-action store-cart" href="carrito.html"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#shopping-bag"></use></svg><span>Carrito</span> <span class="cart-badge" style="display: none"></span></a>
+            </div>
+        </div>
+        <nav class="store-nav" aria-label="Navegación principal">
+            <div class="store-shell">
+                <a href="productos.html" class="store-nav-all"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#menu"></use></svg> Todo el catálogo</a>
+                <a href="productos.html?categoria=Analg%C3%A9sicos">Analgésicos</a>
+                <a href="productos.html?categoria=Vitaminas">Vitaminas</a>
+                <a href="productos.html?categoria=Dermatolog%C3%ADa">Dermatología</a>
+                <a href="productos.html?categoria=Primeros%20Auxilios">Primeros Auxilios</a>
+                <a class="store-nav-order" href="mis-pedidos.html">Mis pedidos <svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#arrow-up-right"></use></svg></a>
+            </div>
+        </nav>
+    </header>
+    <main id="main-content">
+        <div class="wrap store-shell">
+            <section class="store-hero" aria-labelledby="hero-title">
+                <div class="store-hero-copy" data-enter>
+                    <h1 id="hero-title">Tu farmacia,<br><em>cerca de ti.</em></h1>
+                    <p>Medicamentos, vitaminas y cuidado diario. Pide en línea y recibe tu compra en Breña.</p>
+                    <a class="store-button store-button-light" href="productos.html">Ver productos <svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#arrow-right"></use></svg></a>
+                </div>
+                <div class="store-hero-media">
+                    <img src="assets/images/farmacia-hero.webp" alt="" width="1280" height="882" fetchpriority="high">
+                </div>
+            </section>
+
+            <section class="store-section" aria-labelledby="categories-title">
+                <div class="store-section-heading">
+                    <h2 id="categories-title">Compra por categoría</h2>
+                    <a class="store-text-link" href="productos.html">Ver todas <svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#arrow-right"></use></svg></a>
+                </div>
+                <ul class="store-categories">
+                    <li><a href="productos.html?categoria=Analg%C3%A9sicos"><span class="store-category-icon tone-mint"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#pill"></use></svg></span><span>Analgésicos</span></a></li>
+                    <li><a href="productos.html?categoria=Vitaminas"><span class="store-category-icon tone-lime"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#heart-pulse"></use></svg></span><span>Vitaminas</span></a></li>
+                    <li><a href="productos.html?categoria=Dermatolog%C3%ADa"><span class="store-category-icon tone-rose"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#droplets"></use></svg></span><span>Dermatología</span></a></li>
+                    <li><a href="productos.html?categoria=Primeros%20Auxilios"><span class="store-category-icon tone-blue"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#bandage"></use></svg></span><span>Primeros Auxilios</span></a></li>
+                    <li><a href="productos.html?categoria=Antial%C3%A9rgicos"><span class="store-category-icon tone-lilac"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#wind"></use></svg></span><span>Antialérgicos</span></a></li>
+                    <li><a href="productos.html?categoria=Suplementos"><span class="store-category-icon tone-sand"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#sparkles"></use></svg></span><span>Suplementos</span></a></li>
                 </ul>
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link position-relative" href="carrito.html" aria-label="Ver carrito de compras">
-                            <i class="fas fa-shopping-cart fs-5" aria-hidden="true"></i>
-                            <span class="cart-badge badge bg-danger rounded-pill" aria-label="Cantidad de productos en el carrito">0</span>
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown user-menu" style="display: none;">
-                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario">
-                            <i class="fas fa-user-circle fs-5" aria-hidden="true"></i> <span class="user-name"></span>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="mis-pedidos.html">
-                                <i class="fas fa-box" aria-hidden="true"></i> Mis Pedidos
-                            </a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item btn-logout" href="#" role="button">
-                                <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Cerrar Sesión
-                            </a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item btn-login">
-                        <a class="btn btn-outline-success ms-2" href="login.html">
-                            <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Iniciar Sesión
-                        </a>
-                    </li>
-                </ul>
-            </div>
+            </section>
+
+            <section class="store-section store-featured" aria-labelledby="featured-title">
+                <div class="store-section-heading">
+                    <h2 id="featured-title">Productos destacados</h2>
+                    <a class="store-text-link" href="productos.html">Ver catálogo <svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#arrow-right"></use></svg></a>
+                </div>
+                <p id="storeStatus" class="store-status" role="status">Cargando productos…</p>
+                <div class="store-products" id="featuredProducts"></div>
+            </section>
+
+            <section id="como-funciona" class="store-guide" aria-labelledby="guide-title">
+                <div class="store-guide-title">
+                    <svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#truck"></use></svg>
+                    <h2 id="guide-title" data-moment="type-statement">De la farmacia <em>a tu puerta.</em></h2>
+                </div>
+                <ol>
+                    <li><strong>Elige tus productos</strong><span>Busca lo que necesitas y agrégalo al carrito.</span></li>
+                    <li><strong>Completa tu pedido</strong><span>Inicia sesión e indica tu dirección de entrega.</span></li>
+                    <li><strong>Recibe tu compra</strong><span>Consulta el estado desde Mis pedidos.</span></li>
+                </ol>
+            </section>
         </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section class="hero-section" aria-labelledby="hero-title">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-5 mb-4 mb-lg-0">
-                    <h1 id="hero-title" class="display-4 fw-bold mb-4">Tu salud es nuestra prioridad</h1>
-                    <p class="lead mb-4">Encuentra medicamentos y productos de salud con delivery gratuito a domicilio en Breña y alrededores.</p>
-                    <div class="d-flex gap-3 flex-wrap">
-                        <a href="productos.html" class="btn btn-light btn-lg" aria-label="Ver catálogo completo de productos">
-                            <i class="fas fa-shopping-bag" aria-hidden="true"></i> Ver Productos
-                        </a>
-                        <a href="#como-funciona" class="btn btn-outline-light btn-lg" aria-label="Conocer cómo funciona nuestro servicio">
-                            <i class="fas fa-info-circle" aria-hidden="true"></i> Cómo Funciona
-                        </a>
-                    </div>
-                    <div class="mt-4">
-                        <span class="badge bg-dark bg-opacity-75 text-white p-2" aria-label="Servicio de delivery gratuito disponible">
-                            <i class="fas fa-truck text-success" aria-hidden="true"></i> Delivery Gratis
-                        </span>
-                        <span class="badge bg-dark bg-opacity-75 text-white p-2 ms-2" aria-label="Tiempo estimado de entrega: 2-3 horas">
-                            <i class="fas fa-clock text-primary" aria-hidden="true"></i> Entrega en 2-3 horas
-                        </span>
-                    </div>
-                </div>
-                <div class="col-lg-7">
-                    <img src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=600&h=400&fit=crop" 
-                         alt="Farmacia moderna con estanterías organizadas y productos de salud" 
-                         class="hero-image"
-                         width="600"
-                         height="400"
-                         loading="eager">
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Main Content -->
-    <main class="container my-5" id="main-content">
-        <!-- Search Bar -->
-        <div class="row mb-5">
-            <div class="col-lg-8 mx-auto">
-                <div class="card shadow-sm">
-                    <div class="card-body p-3">
-                        <div class="input-group input-group-lg">
-                            <span class="input-group-text bg-white border-0">
-                                <i class="fas fa-search text-dark"></i>
-                            </span>
-                            <input type="text" id="searchInput" class="form-control border-0" 
-                                   placeholder="Buscar medicamentos, vitaminas, equipos médicos...">
-                            <button class="btn btn-success btn-lg px-4" type="button" onclick="searchProducts()">
-                                Buscar
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Categories -->
-        <section class="mb-5" aria-labelledby="categories-title">
-            <div class="text-center mb-4">
-                <h2 id="categories-title" class="fw-bold">Categorías</h2>
-                <p class="text-dark">Encuentra lo que necesitas por categoría</p>
-            </div>
-            <div class="row g-3" id="categoriesContainer" role="list" aria-label="Lista de categorías de productos">
-                <!-- Se llenará dinámicamente con imágenes reales -->
-            </div>
-        </section>
-
-        <!-- Featured Products -->
-        <section class="mb-5" aria-labelledby="featured-title">
-            <div class="text-center mb-4">
-                <h2 id="featured-title" class="fw-bold">Productos Destacados</h2>
-                <p class="text-dark">Los más vendidos esta semana</p>
-            </div>
-            <div class="row g-4" id="featuredProducts" role="list" aria-label="Lista de productos destacados">
-                <!-- Se llenará dinámicamente con imágenes reales -->
-            </div>
-        </section>
-
-        <!-- How it Works -->
-        <section id="como-funciona" class="py-5 bg-light rounded-3" aria-labelledby="how-it-works-title">
-            <h2 id="how-it-works-title" class="text-center mb-5 fw-bold">¿Cómo Funciona?</h2>
-            <div class="row g-4" role="list" aria-label="Pasos para usar nuestro servicio">
-                <div class="col-md-3 text-center" role="listitem">
-                    <div class="bg-success bg-opacity-10 rounded-circle p-4 d-inline-block mb-3" aria-hidden="true">
-                        <i class="fas fa-search fa-3x text-success"></i>
-                    </div>
-                    <h3 class="fw-bold">1. Busca</h3>
-                    <p class="text-dark">Encuentra el medicamento o producto que necesitas</p>
-                </div>
-                <div class="col-md-3 text-center" role="listitem">
-                    <div class="bg-primary bg-opacity-10 rounded-circle p-4 d-inline-block mb-3" aria-hidden="true">
-                        <i class="fas fa-shopping-cart fa-3x text-primary"></i>
-                    </div>
-                    <h3 class="fw-bold">2. Agrega al Carrito</h3>
-                    <p class="text-dark">Selecciona la cantidad y agrégalo a tu carrito</p>
-                </div>
-                <div class="col-md-3 text-center" role="listitem">
-                    <div class="bg-warning bg-opacity-10 rounded-circle p-4 d-inline-block mb-3" aria-hidden="true">
-                        <i class="fas fa-user-edit fa-3x text-warning"></i>
-                    </div>
-                    <h3 class="fw-bold">3. Completa tus Datos</h3>
-                    <p class="text-dark">Ingresa tu información de contacto y dirección</p>
-                </div>
-                <div class="col-md-3 text-center" role="listitem">
-                    <div class="bg-info bg-opacity-10 rounded-circle p-4 d-inline-block mb-3" aria-hidden="true">
-                        <i class="fas fa-motorcycle fa-3x text-info"></i>
-                    </div>
-                    <h3 class="fw-bold">4. Recibe en Casa</h3>
-                    <p class="text-dark">Nuestro repartidor te contactará para la entrega</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Trust Badges -->
-        <section class="py-5" aria-labelledby="trust-title">
-            <h2 id="trust-title" class="visually-hidden">Por qué confiar en nosotros</h2>
-            <div class="row text-center" role="list" aria-label="Razones para confiar en Farmacia Mery Salud">
-                <div class="col-md-4" role="listitem">
-                    <i class="fas fa-shield-alt fa-3x text-success mb-3" aria-hidden="true"></i>
-                    <h3>100% Seguro</h3>
-                    <p class="text-dark">Productos garantizados y originales</p>
-                </div>
-                <div class="col-md-4" role="listitem">
-                    <i class="fas fa-headset fa-3x text-primary mb-3" aria-hidden="true"></i>
-                    <h3>Atención Personalizada</h3>
-                    <p class="text-dark">Te asesoramos en tu compra</p>
-                </div>
-                <div class="col-md-4" role="listitem">
-                    <i class="fas fa-undo fa-3x text-warning mb-3" aria-hidden="true"></i>
-                    <h3>Garantía de Satisfacción</h3>
-                    <p class="text-dark">Si no estás satisfecho, te devolvemos tu dinero</p>
-                </div>
-            </div>
-        </section>
     </main>
-
-    <!-- Footer -->
-    <footer class="bg-dark text-white pt-5" role="contentinfo">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4 mb-4">
-                    <h3 class="fw-bold mb-3">
-                        <i class="fas fa-clinic-medical" aria-hidden="true"></i> Farmacia Mery Salud
-                    </h3>
-                    <p class="text-white">Tu farmacia de confianza en Breña. Cuidamos tu salud con productos de calidad y el mejor servicio.</p>
-                    <div class="mt-3">
-                        <a href="#" class="text-white me-3" aria-label="Síguenos en Facebook">
-                            <i class="fab fa-facebook fa-lg" aria-hidden="true"></i>
-                        </a>
-                        <a href="#" class="text-white me-3" aria-label="Síguenos en Instagram">
-                            <i class="fab fa-instagram fa-lg" aria-hidden="true"></i>
-                        </a>
-                        <a href="#" class="text-white" aria-label="Contáctanos por WhatsApp">
-                            <i class="fab fa-whatsapp fa-lg" aria-hidden="true"></i>
-                        </a>
-                    </div>
-                </div>
-                <div class="col-md-4 mb-4">
-                    <h3 class="fw-bold mb-3">Contacto</h3>
-                    <address class="text-white">
-                        <i class="fas fa-map-marker-alt me-2" aria-hidden="true"></i> Av. Brasil 123, Breña, Lima<br>
-                        <i class="fas fa-phone me-2" aria-hidden="true"></i> <a href="tel:+5112345678" class="text-white text-decoration-none">(01) 234-5678</a><br>
-                        <i class="fas fa-envelope me-2" aria-hidden="true"></i> <a href="mailto:info@farmaciamerysalud.com" class="text-white text-decoration-none">info@farmaciamerysalud.com</a><br>
-                        <i class="fab fa-whatsapp me-2" aria-hidden="true"></i> <a href="https://wa.me/51999888777" class="text-white text-decoration-none" target="_blank" rel="noopener">+51 999 888 777</a>
-                    </address>
-                </div>
-                <div class="col-md-4 mb-4">
-                    <h3 class="fw-bold mb-3">Horario de Atención</h3>
-                    <p class="text-white">
-                        <strong>Lunes a Viernes:</strong> 8:00 AM - 10:00 PM<br>
-                        <strong>Sábados:</strong> 9:00 AM - 9:00 PM<br>
-                        <strong>DomingBos:</strong> 10:00 AM - 6:00 PM
-                    </p>
-                    <p class="text-white">
-                        <i class="fas fa-truck" aria-hidden="true"></i> Delivery disponible todos los días
-                    </p>
-                </div>
+    <footer class="store-footer">
+        <div class="store-shell">
+            <div class="store-footer-main">
+                <a class="store-brand" href="index.html"><span class="store-mark"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#plus"></use></svg></span><span>Mery Salud <small>Farmacia</small></span></a>
+                <a href="productos.html">Ver catálogo</a>
+                <a href="mis-pedidos.html">Mis pedidos</a>
+                <a href="index.html#como-funciona">Cómo comprar</a>
             </div>
-            <hr class="bg-white opacity-25">
-            <div class="text-center py-3">
-                <p class="mb-0 text-white">&copy; 2024 Farmacia Mery Salud. Desarrollado con ❤️ para el curso de Desarrollo Web</p>
-            </div>
+            <div class="store-footer-bottom"><span>Av. Brasil, Breña, Lima</span><span>Farmacia Mery Salud</span></div>
         </div>
     </footer>
-
-    <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="assets/js/api-config.js"></script>
-    <script src="./assets/js/data.js"></script>
-    <script src="./assets/js/app.js"></script>
-    
-    <!-- Page Specific Script -->
-    <script>
-        // Inicializar página home
-        document.addEventListener('DOMContentLoaded', function() {
-            App.init().catch(error => console.error('Error initializing app:', error));
-            loadCategories().catch(error => console.error('Error loading categories:', error));
-            loadFeaturedProducts().catch(error => console.error('Error loading featured products:', error));
-        });
-
-        // Cargar categorías con imágenes
-        async function loadCategories() {
-            const categorias = await dataStore.getCategorias();
-            const container = document.getElementById('categoriesContainer');
-            
-            const categoryGradients = {
-                'Analgésicos': 'linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%)',
-                'Vitaminas': 'linear-gradient(135deg, #51cf66 0%, #40c057 100%)',
-                'Primeros Auxilios': 'linear-gradient(135deg, #ffd43b 0%, #fab005 100%)',
-                'Protección': 'linear-gradient(135deg, #74c0fc 0%, #339af0 100%)',
-                'Equipos': 'linear-gradient(135deg, #9775fa 0%, #845ef7 100%)',
-                'Medicamentos': 'linear-gradient(135deg, #f783ac 0%, #e64980 100%)',
-                'Cuidado Personal': 'linear-gradient(135deg, #ffd43b 0%, #fab005 100%)'
-            };
-            
-            const categoryIcons = {
-                'Analgésicos': 'fa-pills',
-                'Vitaminas': 'fa-capsules',
-                'Primeros Auxilios': 'fa-first-aid',
-                'Protección': 'fa-shield-virus',
-                'Equipos': 'fa-thermometer',
-                'Medicamentos': 'fa-prescription-bottle',
-                'Cuidado Personal': 'fa-spa'
-            };
-            
-            let html = '';
-            categorias.forEach(categoria => {
-                if (categoria !== 'Todos') {
-                    const gradient = categoryGradients[categoria] || 'linear-gradient(135deg, #6c757d 0%, #495057 100%)';
-                    const icon = categoryIcons[categoria] || 'fa-medkit';
-                    
-                    html += `
-                        <div class="col-6 col-md-4 col-lg-3" role="listitem">
-                            <a href="productos.html?categoria=${encodeURIComponent(categoria)}" 
-                               class="text-decoration-none">
-                                <div class="card category-card h-100">
-                                    <div class="card-body text-center d-flex flex-column justify-content-center" style="min-height: 200px;">
-                                        <div class="category-icon" style="background: ${gradient};">
-                                            <i class="fas ${icon} fa-3x"></i>
-                                        </div>
-                                        <h6 class="card-title mb-0 fw-bold">${categoria}</h6>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
-                    `;
-                }
-            });
-            
-            container.innerHTML = html;
-        }
-
-        // Cargar productos destacados con imágenes reales
-        async function loadFeaturedProducts() {
-            try {
-                const productos = await dataStore.getProductos();
-                const container = document.getElementById('featuredProducts');
-                
-                if (!productos || productos.length === 0) {
-                    container.innerHTML = '<div class="col-12" role="listitem"><p class="text-center text-dark">No hay productos disponibles</p></div>';
-                    return;
-                }
-                
-                // Seleccionar 8 productos al azar
-                let featured = [];
-                if (productos.length > 8) {
-                    const productosAleatorios = [];
-                    const indicesUsados = new Set();
-                    
-                    while (productosAleatorios.length < 8) {
-                        const indiceAleatorio = Math.floor(Math.random() * productos.length);
-                        if (!indicesUsados.has(indiceAleatorio)) {
-                            indicesUsados.add(indiceAleatorio);
-                            productosAleatorios.push(productos[indiceAleatorio]);
-                        }
-                    }
-                    
-                    featured = productosAleatorios;
-                } else {
-                    featured = productos;
-                }
-                
-                let html = '';
-                featured.forEach(producto => {
-                    const stockBadge = producto.stock > 20 ? 'success' : producto.stock > 10 ? 'warning' : 'danger';
-                    const nombreCorto = producto.name.substring(0, 15);
-                    const imagenUrl = producto.imageUrl ? `assets/images${producto.imageUrl}` : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjNENBRjUwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5Qcm9kdWN0bzwvdGV4dD48L3N2Zz4=';
-                    
-                    html += `
-                        <div class="col-6 col-md-4 col-lg-3" role="listitem">
-                            <div class="card product-card h-100 position-relative" role="article">
-                                <span class="badge bg-${stockBadge} badge-stock" aria-label="Estado de stock: ${producto.stock > 0 ? `Disponible - ${producto.stock} unidades` : 'Agotado'}">
-                                    ${producto.stock > 0 ? `Stock: ${producto.stock}` : 'Agotado'}
-                                </span>
-                                <img src="${imagenUrl}" 
-                                     class="card-img-top" 
-                                     alt="Imagen del producto: ${producto.name}"
-                                     width="300"
-                                     height="200"
-                                     loading="lazy"
-                                     onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjNENBRjUwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5Qcm9kdWN0bzwvdGV4dD48L3N2Zz4='; this.onerror=null;">
-                                <div class="card-body d-flex flex-column">
-                                    <h6 class="card-title">${producto.name}</h6>
-                                    <p class="text-dark small mb-2">${producto.presentacion || 'N/A'}</p>
-                                    <p class="price mb-auto fw-bold text-success fs-5" aria-label="Precio: ${App.formatPrice(producto.price)}">${App.formatPrice(producto.price)}</p>
-                                    <button class="btn btn-success btn-sm w-100 mt-2" 
-                                            onclick="addToCart(${producto.id})"
-                                            ${producto.stock === 0 ? 'disabled aria-disabled="true"' : ''}
-                                            aria-label="${producto.stock === 0 ? 'Producto agotado' : `Agregar ${producto.name} al carrito`}">
-                                        <i class="fas fa-cart-plus" aria-hidden="true"></i> Agregar
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                });
-                
-                container.innerHTML = html;
-            } catch (error) {
-                console.error('Error al cargar productos destacados:', error);
-                const container = document.getElementById('featuredProducts');
-                container.innerHTML = '<div class="col-12" role="listitem"><p class="text-center text-danger">Error al cargar productos</p></div>';
-            }
-        }
-
-        // Función de búsqueda
-        function searchProducts() {
-            const searchTerm = document.getElementById('searchInput').value.trim();
-            if (searchTerm) {
-                window.location.href = `productos.html?search=${encodeURIComponent(searchTerm)}`;
-            }
-        }
-
-        // Permitir búsqueda con Enter
-        document.getElementById('searchInput')?.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                searchProducts();
-            }
-        });
-
-        // Función para agregar al carrito
-        async function addToCart(productoId) {
-            try {
-                const producto = await dataStore.getProductoById(productoId);
-                if (!producto) {
-                    showNotification('Producto no encontrado', 'danger');
-                    return;
-                }
-
-                const success = await dataStore.addToCarrito(productoId);
-                if (success) {
-                    showNotification(`"${producto.name}" agregado al carrito`, 'success');
-                    await App.updateCartBadge();
-                } else {
-                    showNotification('Error al agregar al carrito', 'danger');
-                }
-            } catch (error) {
-                console.error('Error al agregar al carrito:', error);
-                showNotification('Error al agregar al carrito', 'danger');
-            }
-        }
-
-        // Función auxiliar para mostrar notificaciones
-        function showNotification(message, type = 'success') {
-            if (window.App && window.App.showNotification) {
-                window.App.showNotification(message, type);
-            } else {
-                alert(message);
-            }
-        }
-    </script>
+    <script src="assets/js/bootstrap.bundle.min.js" defer></script>
+    <script src="assets/js/api-config.js" defer></script>
+    <script src="assets/js/data.js" defer></script>
+    <script src="assets/js/app.js" defer></script>
+    <script src="assets/js/store-product-image.js" defer></script>
+    <script src="assets/js/storefront.js" defer></script>
 </body>
 </html>

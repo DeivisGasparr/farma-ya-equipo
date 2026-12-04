@@ -1,471 +1,127 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-type="product">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Catálogo completo de productos - Farmacia Mery Salud. Encuentra medicamentos, vitaminas, equipos médicos y productos de cuidado personal con delivery gratuito.">
-    <meta name="keywords" content="productos farmacia, medicamentos, vitaminas, equipos médicos, cuidado personal, delivery">
-    <meta name="author" content="Farmacia Mery Salud">
-    <meta name="robots" content="index, follow">
-    <title>Productos - Farmacia Mery Salud</title>
-    
-    <!-- Preload critical resources -->
-    <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" as="style">
-    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style">
-    <link rel="preload" href="assets/css/styles.css" as="style">
-    
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="assets/css/styles.css">
-    
-    <style>
-        .filter-section {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 20px;
-            position: sticky;
-            top: 80px;
-        }
-        
-        .product-grid {
-            min-height: 500px;
-        }
-        
-        .results-info {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
-        }
-        
-        .no-results {
-            text-align: center;
-            padding: 100px 20px;
-        }
-        
-        .sort-select {
-            min-width: 200px;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explora el catálogo de Farmacia Mery Salud y filtra por categoría, precio y disponibilidad.">
+    <meta name="page-type" content="product">
+    <meta name="site-kind" content="other">
+    <title>Catálogo | Farmacia Mery Salud</title>
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/storefront.css">
 </head>
-<body>
-    <!-- Skip link for accessibility -->
+<body class="storefront" data-store-page="catalog">
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
-    
-    <!-- Navbar (mismo que index.html) -->
-    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm" role="navigation" aria-label="Navegación principal">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="./index.html" aria-label="Ir a la página principal de Farmacia Mery Salud">
-                <i class="fas fa-clinic-medical text-success me-2 fs-4" aria-hidden="true"></i>
-                <span class="fw-bold text-success">Farmacia Mery Salud</span>
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Alternar navegación">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="./index.html">
-                            <i class="fas fa-home" aria-hidden="true"></i> Inicio
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active fw-semibold" href="./productos.html" aria-current="page">
-                            <i class="fas fa-pills" aria-hidden="true"></i> Productos
-                        </a>
-                    </li>
-                </ul>
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link position-relative" href="carrito.html" aria-label="Ver carrito de compras">
-                            <i class="fas fa-shopping-cart fs-5" aria-hidden="true"></i>
-                            <span class="cart-badge badge bg-danger rounded-pill" aria-label="Cantidad de productos en el carrito">0</span>
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown user-menu" style="display: none;">
-                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario">
-                            <i class="fas fa-user-circle fs-5" aria-hidden="true"></i> <span class="user-name"></span>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="mis-pedidos.html">
-                                <i class="fas fa-box" aria-hidden="true"></i> Mis Pedidos
-                            </a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item btn-logout" href="#" role="button">
-                                <i class="fas fa-sign-out-alt" aria-hidden="true"></i> Cerrar Sesión
-                            </a></li>
-                        </ul>
-                    </li>
-                    <li class="nav-item btn-login">
-                        <a class="btn btn-outline-success ms-2" href="login.html">
-                            <i class="fas fa-sign-in-alt" aria-hidden="true"></i> Iniciar Sesión
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Breadcrumb -->
-    <nav aria-label="Ruta de navegación" class="bg-light py-2">
-        <div class="container">
-            <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="index.html">Inicio</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Productos</li>
-            </ol>
-        </div>
-    </nav>
-
-    <!-- Main Content -->
-    <main class="container my-4" id="main-content">
-        <div class="row">
-            <!-- Filtros Sidebar -->
-            <div class="col-lg-3 mb-4">
-                <aside class="filter-section" aria-labelledby="filters-title">
-                    <h2 id="filters-title" class="fw-bold mb-3">
-                        <i class="fas fa-filter" aria-hidden="true"></i> Filtros
-                    </h2>
-                    
-                    <!-- Búsqueda -->
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold" for="searchFilter">Buscar</label>
-                        <div class="input-group">
-                            <input type="text" id="searchFilter" class="form-control" 
-                                   placeholder="Nombre del producto..." aria-describedby="searchHelp">
-                            <button class="btn btn-success" onclick="applyFilters()" aria-label="Aplicar búsqueda">
-                                <i class="fas fa-search" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                        <div id="searchHelp" class="form-text">Busca por nombre, presentación o principio activo</div>
-                    </div>
-
-                    <!-- Categorías -->
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold" for="categoryFilter">Categoría</label>
-                        <select id="categoryFilter" class="form-select" onchange="applyFilters()">
-                            <option value="">Todas las categorías</option>
-                        </select>
-                    </div>
-
-                    <!-- Rango de Precio -->
-                    <fieldset class="mb-3">
-                        <legend class="form-label fw-semibold">Precio</legend>
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <input type="number" id="minPrice" class="form-control" 
-                                       placeholder="Min" min="0" onchange="applyFilters()" aria-label="Precio mínimo">
-                            </div>
-                            <div class="col-6">
-                                <input type="number" id="maxPrice" class="form-control" 
-                                       placeholder="Max" min="0" onchange="applyFilters()" aria-label="Precio máximo">
-                            </div>
-                        </div>
-                    </fieldset>
-
-                    <!-- Stock -->
-                    <div class="mb-3">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="inStockOnly" 
-                                   onchange="applyFilters()">
-                            <label class="form-check-label" for="inStockOnly">
-                                Solo productos en stock
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Botón limpiar -->
-                    <button class="btn btn-outline-secondary w-100" onclick="clearFilters()" aria-label="Limpiar todos los filtros">
-                        <i class="fas fa-times" aria-hidden="true"></i> Limpiar Filtros
+    <header class="store-header">
+        <div class="store-top"><div class="store-shell">
+            <span><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#map-pin"></use></svg> Breña, Lima</span>
+            <span><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#truck"></use></svg> Delivery gratis en Breña</span>
+        </div></div>
+        <div class="store-shell store-header-main">
+            <a class="store-brand" href="index.html"><span class="store-mark"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#plus"></use></svg></span><span>Mery Salud <small>Farmacia</small></span></a>
+            <form class="store-search" role="search" aria-label="Buscar en el catálogo" action="productos.html">
+                <label class="visually-hidden" for="storeSearch">Buscar productos</label>
+                <input id="storeSearch" name="search" type="search" placeholder="Busca medicamentos, vitaminas y más" required>
+                <button type="submit" aria-label="Buscar"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#search"></use></svg></button>
+            </form>
+            <div class="store-actions">
+                <div class="btn-login">
+                    <a class="store-action" href="login.html"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#user-round"></use></svg><span>Mi cuenta</span></a>
+                </div>
+                <div class="dropdown user-menu" style="display: none">
+                    <button class="store-action store-account" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#user-round"></use></svg><span class="user-name"></span>
                     </button>
-                </aside>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="mis-pedidos.html">Mis pedidos</a></li>
+                        <li><button class="dropdown-item btn-logout" type="button">Cerrar sesión</button></li>
+                    </ul>
+                </div>
+                <a class="store-action store-cart" href="carrito.html"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#shopping-bag"></use></svg><span>Carrito</span> <span class="cart-badge" style="display: none"></span></a>
             </div>
+        </div>
+        <nav class="store-nav" aria-label="Navegación principal">
+            <div class="store-shell">
+                <a href="productos.html" class="store-nav-all" aria-current="page"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#menu"></use></svg> Todo el catálogo</a>
+                <a href="productos.html?categoria=Analg%C3%A9sicos">Analgésicos</a>
+                <a href="productos.html?categoria=Vitaminas">Vitaminas</a>
+                <a href="productos.html?categoria=Dermatolog%C3%ADa">Dermatología</a>
+                <a href="productos.html?categoria=Primeros%20Auxilios">Primeros Auxilios</a>
+                <a class="store-nav-order" href="mis-pedidos.html">Mis pedidos <svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#arrow-up-right"></use></svg></a>
+            </div>
+        </nav>
+    </header>
+    <main class="wrap store-shell store-catalog" id="main-content">
+        <nav class="store-breadcrumb" aria-label="Ruta de navegación"><a href="index.html">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Catálogo</span></nav>
+        <div class="store-catalog-heading" data-enter>
+            <h1>Catálogo de productos</h1>
+            <p>Encuentra medicamentos, vitaminas y productos de cuidado diario.</p>
+        </div>
 
-            <!-- Productos -->
-            <div class="col-lg-9">
-                <!-- Barra de resultados -->
-                <div class="results-info d-flex justify-content-between align-items-center" aria-live="polite" aria-atomic="true">
-                    <div>
-                        <h1 class="mb-0">Productos Destacados</h1>
-                        <p class="mb-0" id="resultsCount" aria-live="polite">Mostrando 0 productos</p>
-                    </div>
-                    <div>
-                        <label for="sortBy" class="form-label visually-hidden">Ordenar productos por</label>
-                        <select class="form-select sort-select" id="sortBy" onchange="applyFilters()">
-                            <option value="name">Ordenar por nombre</option>
-                            <option value="price-asc">Precio: menor a mayor</option>
-                            <option value="price-desc">Precio: mayor a menor</option>
+        <div class="store-catalog-layout">
+            <aside aria-label="Filtros del catálogo">
+                <details class="store-filters" open>
+                    <summary><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#sliders-horizontal"></use></svg> Filtros <svg class="store-icon store-filter-chevron" aria-hidden="true"><use href="assets/images/store-icons.svg#chevron-down"></use></svg></summary>
+                    <form id="catalogFilters" class="store-filter-form">
+                        <label for="searchFilter">Buscar en resultados</label>
+                        <div class="store-filter-search">
+                            <input type="search" id="searchFilter" placeholder="Nombre o principio activo">
+                            <button class="store-button" aria-label="Aplicar búsqueda"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#search"></use></svg></button>
+                        </div>
+                        <label for="categoryFilter">Categoría</label>
+                        <select id="categoryFilter"><option value="">Todas las categorías</option></select>
+                        <fieldset>
+                            <legend>Precio (S/)</legend>
+                            <div class="store-price-filter">
+                                <input type="number" id="minPrice" min="0" step="0.01" placeholder="Mín." aria-label="Precio mínimo">
+                                <input type="number" id="maxPrice" min="0" step="0.01" placeholder="Máx." aria-label="Precio máximo">
+                            </div>
+                        </fieldset>
+                        <label class="store-check"><input type="checkbox" id="inStockOnly"> Solo productos en stock</label>
+                        <button type="reset" class="store-text-link store-reset">Limpiar filtros</button>
+                    </form>
+                </details>
+            </aside>
+            <section aria-label="Resultados del catálogo" class="store-results">
+                <div class="store-results-bar">
+                    <p id="resultsCount" role="status">Cargando productos…</p>
+                    <div class="store-sort">
+                        <label for="sortBy">Ordenar</label>
+                        <select id="sortBy">
+                            <option value="name">Nombre (A–Z)</option>
+                            <option value="price-asc">Menor precio</option>
+                            <option value="price-desc">Mayor precio</option>
                             <option value="stock">Mayor stock</option>
                         </select>
                     </div>
                 </div>
-
-                <!-- Grid de productos -->
-                <div class="row g-3 product-grid" id="productsContainer" role="list" aria-label="Lista de productos">
-                    <!-- Se llenará dinámicamente -->
+                <div class="store-products" id="productsContainer"></div>
+                <div class="store-empty" id="noResults" hidden>
+                    <svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#search"></use></svg>
+                    <h2>No encontramos productos</h2>
+                    <p>Prueba otra búsqueda o cambia los filtros.</p>
+                    <button type="reset" form="catalogFilters" class="store-button">Limpiar filtros</button>
                 </div>
-
-                <!-- Sin resultados -->
-                <div class="no-results" id="noResults" style="display: none;" role="status" aria-live="polite">
-                    <i class="fas fa-search fa-4x text-muted mb-3" aria-hidden="true"></i>
-                    <h2>No se encontraron productos</h2>
-                    <p class="text-muted">Intenta con otros filtros o términos de búsqueda en nuestra selección destacada</p>
-                    <button class="btn btn-primary" onclick="clearFilters()">
-                        Limpiar filtros
-                    </button>
-                </div>
-            </div>
+                <p id="storeStatus" class="store-status" role="status" hidden></p>
+            </section>
         </div>
     </main>
-
-    <!-- Footer (mismo que index.html) -->
-    <footer class="bg-dark text-white pt-5">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4 mb-4">
-                    <h5 class="fw-bold mb-3">
-                        <i class="fas fa-clinic-medical"></i> Farmacia Mery Salud
-                    </h5>
-                    <p class="text-white-50">Tu farmacia de confianza en Breña.</p>
-                </div>
-                <div class="col-md-4 mb-4">
-                    <h5 class="fw-bold mb-3">Contacto</h5>
-                    <p class="text-white-50">
-                        <i class="fas fa-map-marker-alt me-2"></i> Av. Brasil 123, Breña<br>
-                        <i class="fas fa-phone me-2"></i> (01) 234-5678<br>
-                        <i class="fab fa-whatsapp me-2"></i> +51 999 888 777
-                    </p>
-                </div>
-                <div class="col-md-4 mb-4">
-                    <h5 class="fw-bold mb-3">Horario</h5>
-                    <p class="text-white-50">
-                        Lunes a Domingo<br>
-                        8:00 AM - 10:00 PM
-                    </p>
-                </div>
+    <footer class="store-footer">
+        <div class="store-shell">
+            <div class="store-footer-main">
+                <a class="store-brand" href="index.html"><span class="store-mark"><svg class="store-icon" aria-hidden="true"><use href="assets/images/store-icons.svg#plus"></use></svg></span><span>Mery Salud <small>Farmacia</small></span></a>
+                <a href="productos.html">Ver catálogo</a>
+                <a href="mis-pedidos.html">Mis pedidos</a>
+                <a href="index.html#como-funciona">Cómo comprar</a>
             </div>
-            <hr class="bg-white opacity-25">
-            <div class="text-center py-3">
-                <p class="mb-0 text-white-50">&copy; 2024 Farmacia Mery Salud</p>
-            </div>
+            <div class="store-footer-bottom"><span>Av. Brasil, Breña, Lima</span><span>Farmacia Mery Salud</span></div>
         </div>
     </footer>
-
-    <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="assets/js/api-config.js"></script>
-    <script src="assets/js/data.js"></script>
-    <script src="assets/js/app.js"></script>
-    
-    <!-- Script específico de la página -->
-    <script>
-        // Variables globales
-        let productos = [];
-        let categorias = [];
-        let productosFiltrados = [];
-        
-        // Inicializar página de productos
-        document.addEventListener('DOMContentLoaded', async function() {
-            await App.init().catch(error => console.error('Error initializing app:', error));
-            await loadProductos();
-            await loadCategories();
-            checkUrlParams();
-            applyFilters();
-        });
-
-        // Cargar productos desde el backend
-        async function loadProductos() {
-            try {
-                const productosRaw = await dataStore.getProductos();
-                // Filtrar productos válidos (no null y con campos requeridos)
-                productos = productosRaw.filter(p => p && p.id && p.name);
-                
-                productosFiltrados = [...productos];
-            } catch (error) {
-                console.error('Error al cargar productos:', error);
-                App.showNotification('Error al cargar productos', 'danger');
-                productos = [];
-                productosFiltrados = [];
-            }
-        }
-
-        // Cargar categorías desde el backend
-        async function loadCategories() {
-            try {
-                categorias = await dataStore.getCategorias();
-                const select = document.getElementById('categoryFilter');
-                
-                // Limpiar opciones existentes excepto "Todas las categorías"
-                select.innerHTML = '<option value="">Todas las categorías</option>';
-                
-                // Agregar categorías dinámicas
-                categorias.filter(cat => cat !== 'Todos').forEach(cat => {
-                    const option = document.createElement('option');
-                    option.value = cat;
-                    option.textContent = cat;
-                    select.appendChild(option);
-                });
-            } catch (error) {
-                console.error('Error al cargar categorías:', error);
-                categorias = ['Todos'];
-            }
-        }
-
-        // Verificar parámetros de URL
-        function checkUrlParams() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const categoria = urlParams.get('categoria');
-            const search = urlParams.get('search');
-            
-            if (categoria) {
-                document.getElementById('categoryFilter').value = categoria;
-            }
-            if (search) {
-                document.getElementById('searchFilter').value = search;
-            }
-        }
-
-        // Aplicar filtros
-        function applyFilters() {
-            const searchTerm = document.getElementById('searchFilter').value.toLowerCase();
-            const category = document.getElementById('categoryFilter').value;
-            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
-            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
-            const inStockOnly = document.getElementById('inStockOnly').checked;
-            const sortBy = document.getElementById('sortBy').value;
-            
-            // Filtrar productos
-            productosFiltrados = productos.filter(producto => {
-                const matchesSearch = producto.name.toLowerCase().includes(searchTerm) || 
-                                     producto.presentacion?.toLowerCase().includes(searchTerm) ||
-                                     producto.principioActivo?.toLowerCase().includes(searchTerm) ||
-                                     producto.sku?.toLowerCase().includes(searchTerm);
-                const matchesCategory = !category || producto.categoria === category;
-                const matchesPrice = producto.price >= minPrice && producto.price <= maxPrice;
-                const matchesStock = !inStockOnly || producto.stock > 0;
-                
-                return matchesSearch && matchesCategory && matchesPrice && matchesStock;
-            });
-            
-            // Ordenar
-            switch(sortBy) {
-                case 'name':
-                    productosFiltrados.sort((a, b) => a.name.localeCompare(b.name));
-                    break;
-                case 'price-asc':
-                    productosFiltrados.sort((a, b) => a.price - b.price);
-                    break;
-                case 'price-desc':
-                    productosFiltrados.sort((a, b) => b.price - a.price);
-                    break;
-                case 'stock':
-                    productosFiltrados.sort((a, b) => b.stock - a.stock);
-                    break;
-            }
-            
-            displayProducts();
-        }
-
-        // Mostrar productos
-        function displayProducts() {
-            const container = document.getElementById('productsContainer');
-            const noResults = document.getElementById('noResults');
-            const resultsCount = document.getElementById('resultsCount');
-            
-            if (productosFiltrados.length === 0) {
-                container.style.display = 'none';
-                noResults.style.display = 'block';
-                resultsCount.textContent = 'No se encontraron productos';
-                return;
-            }
-            
-            container.style.display = 'flex';
-            noResults.style.display = 'none';
-            resultsCount.textContent = `Mostrando ${productosFiltrados.length} producto${productosFiltrados.length !== 1 ? 's' : ''}`;
-            
-            let html = '';
-            productosFiltrados.forEach(producto => {
-                // Verificación adicional de producto válido
-                if (!producto || typeof producto !== 'object') {
-                    console.warn('Producto inválido (no es objeto):', producto);
-                    return;
-                }
-                
-                if (!producto.id || !producto.name || typeof producto.price !== 'number') {
-                    console.warn('Producto inválido (faltan propiedades requeridas):', producto);
-                    return;
-                }
-                
-                const stockBadge = producto.stock > 20 ? 'success' : producto.stock > 10 ? 'warning' : 'danger';
-                const nombreCorto = producto.name.substring(0, 15);
-                const imageUrl = producto.imageUrl ? `assets/images${producto.imageUrl}` : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjNENBRjUwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5Qcm9kdWN0bzwvdGV4dD48L3N2Zz4=';
-                
-                html += `
-                    <div class="col-6 col-md-4" role="listitem">
-                        <article class="card product-card h-100 position-relative">
-                            <span class="badge bg-${stockBadge} position-absolute top-0 end-0 m-2" 
-                                  aria-label="Estado de stock: ${producto.stock > 0 ? `Disponible - ${producto.stock} unidades` : 'Agotado'}">
-                                ${producto.stock > 0 ? `Stock: ${producto.stock}` : 'Agotado'}
-                            </span>
-                            <img src="${imageUrl}" 
-                                 class="card-img-top" 
-                                 alt="Imagen del producto: ${producto.name}"
-                                 width="300"
-                                 height="200"
-                                 loading="lazy"
-                                 onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjhmOWZhIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzZjNzU3ZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkNpbiBJbWFnZW48L3RleHQ+PC9zdmc+'; this.onerror=null;";
-                            <div class="card-body d-flex flex-column">
-                                <span class="badge bg-secondary mb-2">${producto.categoria || 'Sin categoría'}</span>
-                                <h3 class="card-title">${producto.name}</h3>
-                                <p class="text-muted small mb-2">${producto.presentacion || 'N/A'}</p>
-                                <p class="price mb-auto fw-bold text-success fs-5" aria-label="Precio: S/. ${producto.price.toFixed(2)}">S/. ${producto.price.toFixed(2)}</p>
-                                <button class="btn btn-success btn-sm w-100 mt-2" 
-                                        onclick="addToCart(${producto.id})"
-                                        ${producto.stock === 0 ? 'disabled aria-disabled="true"' : ''}
-                                        aria-label="${producto.stock === 0 ? 'Producto agotado' : `Agregar ${producto.name} al carrito`}">
-                                    <i class="fas fa-cart-plus" aria-hidden="true"></i> Agregar al Carrito
-                                </button>
-                            </div>
-                        </article>
-                    </div>
-                `;
-            });
-            
-            container.innerHTML = html;
-        }
-
-        // Limpiar filtros
-        function clearFilters() {
-            document.getElementById('searchFilter').value = '';
-            document.getElementById('categoryFilter').value = '';
-            document.getElementById('minPrice').value = '';
-            document.getElementById('maxPrice').value = '';
-            document.getElementById('inStockOnly').checked = false;
-            document.getElementById('sortBy').value = 'name';
-            applyFilters();
-        }
-
-        // Agregar al carrito
-        async function addToCart(productoId) {
-            
-            // Verificar que el producto existe
-            const producto = productos.find(p => p.id === productoId);
-            if (!producto) {
-                App.showNotification('Producto no encontrado', 'danger');
-                return;
-            }
-            
-            await dataStore.addToCarrito(productoId);
-            
-            // Actualizar badge del carrito
-            await App.updateCartBadge();
-            
-            // Mostrar notificación
-            App.showNotification(`"${producto.name}" agregado al carrito`, 'success');
-        }
-    </script>
+    <script src="assets/js/bootstrap.bundle.min.js" defer></script>
+    <script src="assets/js/api-config.js" defer></script>
+    <script src="assets/js/data.js" defer></script>
+    <script src="assets/js/app.js" defer></script>
+    <script src="assets/js/store-product-image.js" defer></script>
+    <script src="assets/js/storefront.js" defer></script>
 </body>
 </html>

@@ -502,7 +502,7 @@
                         <td>${producto.sku || '-'}</td>
                         <td>${producto.name}</td>
                         <td><span class="badge bg-secondary">${producto.categoria}</span></td>
-                        <td class="fw-bold">S/. ${producto.price.toFixed(2)}</td>
+                        <td class="fw-bold">${producto.price > 0 ? 'S/. ' + producto.price.toFixed(2) : 'Por confirmar'}</td>
                         <td>
                             <span class="badge ${getStockBadgeClass(producto.stock)}">
                                 ${producto.stock}

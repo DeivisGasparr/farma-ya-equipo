@@ -1,0 +1,224 @@
+
+'use strict';
+
+(() => {
+    const page = document.body.dataset.storePage;
+    const catalogGrid = document.getElementById('productsContainer');
+    const featuredGrid = document.getElementById('featuredProducts');
+    const status = document.getElementById('storeStatus');
+    const price = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' });
+    const hasConfirmedPrice = product => product.price > 0;
+    const isAvailable = product => hasConfirmedPrice(product) && product.stock > 0;
+
+    function comparePrice(a, b, direction) {
+        const unpricedLast = Number(hasConfirmedPrice(b)) - Number(hasConfirmedPrice(a));
+        return unpricedLast || direction * (a.price - b.price);
+    }
+    const announcements = document.createElement('div');
+    announcements.className = 'store-announcement';
+    announcements.setAttribute('role', 'status');
+    document.body.append(announcements);
+    let announcementTimer;
+
+    function icon(name) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        const use = document.createElementNS(svg.namespaceURI, 'use');
+        svg.classList.add('store-icon');
+        svg.setAttribute('aria-hidden', 'true');
+        use.setAttribute('href', `assets/images/store-icons.svg#${name}`);
+        svg.append(use);
+        return svg;
+    }
+
+    function addText(parent, tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+        parent.append(element);
+        return element;
+    }
+
+    function announce(message) {
+        clearTimeout(announcementTimer);
+        announcements.textContent = message;
+        announcementTimer = setTimeout(() => { announcements.textContent = ''; }, 3800);
+    }
+
+    async function addToCart(product, button, label) {
+        if (button.getAttribute('aria-disabled') === 'true') return;
+
+        button.setAttribute('aria-disabled', 'true');
+        button.setAttribute('aria-busy', 'true');
+        label.textContent = 'Agregando…';
+
+        try {
+            const added = await dataStore.addToCarrito(product.id);
+            if (!added) {
+                announce('No pudimos agregar el producto. Intenta de nuevo.');
+                return;
+            }
+            await App.updateCartBadge();
+            announce(`${product.name} se agregó al carrito.`);
+        } catch {
+            announce('No pudimos actualizar el carrito. Ábrelo para revisar tu compra.');
+        } finally {
+            button.removeAttribute('aria-disabled');
+            button.removeAttribute('aria-busy');
+            label.textContent = 'Agregar';
+        }
+    }
+
+
+    function showImagePlaceholder(frame) {
+        frame.classList.add('store-product-placeholder');
+        frame.replaceChildren(icon('package'));
+        addText(frame, 'span', '', 'Imagen no disponible');
+    }
+
+    function productCard(product) {
+        const card = document.createElement('article');
+        card.className = 'card store-product';
+        const imageFrame = document.createElement('figure');
+        imageFrame.className = 'frame store-product-image';
+        const image = getStoreProductImage(product.imageUrl);
+        if (image) {
+            const img = document.createElement('img');
+            img.src = image;
+            img.alt = '';
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.addEventListener('error', () => showImagePlaceholder(imageFrame), { once: true });
+            imageFrame.append(img);
+        } else {
+            showImagePlaceholder(imageFrame);
+        }
+        card.append(imageFrame);
+
+        const info = document.createElement('div');
+        info.className = 'store-product-info';
+        if (product.categoria) addText(info, 'p', 'store-product-category', product.categoria);
+        addText(info, page === 'catalog' ? 'h2' : 'h3', 'store-product-title', product.name);
+        if (product.presentacion) addText(info, 'p', 'store-product-description', product.presentacion);
+        const priced = hasConfirmedPrice(product);
+        const priceLabel = priced ? price.format(product.price) : 'Precio por confirmar';
+        addText(info, 'p', priced ? 'store-product-price' : 'store-product-price store-product-price-pending', priceLabel);
+
+        const available = isAvailable(product);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'store-button';
+        button.disabled = !available;
+        if (available) {
+            button.append(icon('plus'));
+            button.setAttribute('aria-label', `Agregar ${product.name} al carrito`);
+        }
+        const label = addText(button, 'span', '', available ? 'Agregar' : (priced ? 'Agotado' : 'No disponible para compra'));
+        button.addEventListener('click', () => addToCart(product, button, label));
+        info.append(button);
+        card.append(info);
+        return card;
+    }
+
+    function renderFeatured(products) {
+        const departments = ['Vitaminas', 'Dermatología', 'Primeros Auxilios', 'Suplementos'];
+        const available = products.filter(isAvailable);
+        const pictured = available.filter(product => getStoreProductImage(product.imageUrl));
+        const selections = departments.map(category => pictured.find(product => product.categoria === category)).filter(Boolean);
+        const featured = [...new Set([...selections, ...pictured, ...available, ...products])].slice(0, 4);
+        if (featured.length === 0) {
+            status.textContent = 'Por el momento no hay productos disponibles.';
+            return;
+        }
+
+        featuredGrid.replaceChildren(...featured.map(productCard));
+        status.hidden = true;
+    }
+
+    const normalize = (value = '') => value.toLocaleLowerCase('es').normalize('NFD').replace(/\p{Diacritic}/gu, '');
+
+    function setupCatalog(products) {
+        const form = document.getElementById('catalogFilters');
+        const search = document.getElementById('searchFilter');
+        const category = document.getElementById('categoryFilter');
+        const minPrice = document.getElementById('minPrice');
+        const maxPrice = document.getElementById('maxPrice');
+        const stock = document.getElementById('inStockOnly');
+        const sort = document.getElementById('sortBy');
+        const count = document.getElementById('resultsCount');
+        const empty = document.getElementById('noResults');
+        const categories = [...new Set(products.map(product => product.categoria).filter(Boolean))];
+        categories.sort((a, b) => a.localeCompare(b, 'es'));
+        category.append(...categories.map(name => new Option(name, name)));
+
+        const params = new URLSearchParams(location.search);
+        search.value = params.get('search') ?? '';
+        document.getElementById('storeSearch').value = search.value;
+        const initialCategory = params.get('categoria');
+        if (categories.includes(initialCategory)) category.value = initialCategory;
+
+        const sorting = {
+            name: (a, b) => a.name.localeCompare(b.name, 'es'),
+            'price-asc': (a, b) => comparePrice(a, b, 1),
+            'price-desc': (a, b) => comparePrice(a, b, -1),
+            stock: (a, b) => b.stock - a.stock
+        };
+
+        function update() {
+            const term = normalize(search.value.trim());
+            const hasPriceRange = minPrice.value !== '' || maxPrice.value !== '';
+            const min = minPrice.value === '' ? 0 : minPrice.valueAsNumber;
+            const max = maxPrice.value === '' ? Infinity : maxPrice.valueAsNumber;
+            const results = products.filter(product => {
+                const matchesSearch = !term || [product.name, product.presentacion, product.principioActivo, product.sku]
+                    .some(value => normalize(value ?? '').includes(term));
+                const matchesPrice = !hasPriceRange ||
+                    (hasConfirmedPrice(product) && product.price >= min && product.price <= max);
+                return matchesSearch &&
+                    (!category.value || product.categoria === category.value) &&
+                    matchesPrice &&
+                    (!stock.checked || isAvailable(product));
+            }).sort(sorting[sort.value]);
+
+            count.textContent = `${results.length} ${results.length === 1 ? 'producto' : 'productos'}`;
+            empty.hidden = results.length > 0;
+            catalogGrid.replaceChildren(...results.map(productCard));
+        }
+
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            update();
+        });
+        form.addEventListener('change', event => {
+            if (event.target !== search) update();
+        });
+        sort.addEventListener('change', update);
+        form.addEventListener('reset', () => {
+            sort.value = 'name';
+            document.getElementById('storeSearch').value = '';
+            requestAnimationFrame(update);
+        });
+        update();
+    }
+
+    async function load() {
+        if (catalogGrid && matchMedia('(max-width: 48rem)').matches) {
+            document.querySelector('.store-filters').open = false;
+        }
+
+        let products;
+        try {
+            const response = await ProductAPI.getAllProducts();
+            products = response.filter(product => product?.id && product.name && Number.isFinite(product.price));
+        } catch {
+            if (catalogGrid) document.getElementById('resultsCount').textContent = 'Catálogo no disponible';
+            status.hidden = false;
+            status.textContent = 'No pudimos cargar los productos. Recarga la página para volver a intentarlo.';
+            return;
+        }
+
+        if (catalogGrid) setupCatalog(products);
+        else renderFeatured(products);
+    }
+
+    if (catalogGrid || featuredGrid) load();
+})();
