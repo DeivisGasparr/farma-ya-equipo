@@ -49,6 +49,9 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
 
       SPRING_SQL_INIT_MODE: ${SPRING_SQL_INIT_MODE:-always}
+    volumes:
+      - farmaya_product_photos:/app/uploads/product-photos
 
 volumes:
   farmaya_data:
+  farmaya_product_photos:

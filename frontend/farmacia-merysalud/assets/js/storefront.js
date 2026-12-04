@@ -136,7 +136,62 @@
 
     const normalize = (value = '') => value.toLocaleLowerCase('es').normalize('NFD').replace(/\p{Diacritic}/gu, '');
 
-    function setupCatalog(products) {
+    function categoryLink(name) {
+        const link = document.createElement('a');
+        link.href = 'productos.html?' + new URLSearchParams({ categoria: name });
+        link.textContent = name;
+        link.dataset.category = name;
+        return link;
+    }
+
+    function renderCategoryNavigation(categories, shortcutsToShow) {
+        const toggle = document.querySelector('.store-category-toggle');
+        const shortcuts = document.getElementById('storeCategoryShortcuts');
+        const menu = document.getElementById('storeCategoryMenu');
+        const list = document.getElementById('storeCategoryLinks');
+        shortcuts.replaceChildren(...shortcutsToShow.map(categoryLink));
+        shortcuts.hidden = !shortcutsToShow.length;
+        toggle.hidden = !categories.length;
+        list.replaceChildren(...categories.map(name => {
+            const entry = document.createElement('li');
+            entry.append(categoryLink(name));
+            return entry;
+        }));
+
+        function setOpen(open) {
+            toggle.setAttribute('aria-expanded', String(open));
+            menu.hidden = !open;
+        }
+
+        toggle.addEventListener('click', () => setOpen(menu.hidden));
+        toggle.closest('nav').addEventListener('keydown', event => {
+            if (event.key === 'Escape' && !menu.hidden) {
+                setOpen(false);
+                toggle.focus();
+            }
+        });
+    }
+
+    function renderHomeCategories(categories) {
+        const list = document.querySelector('.store-categories');
+        const templates = new Map([...list.children].map(item => [item.querySelector('a').textContent.trim(), item]));
+        const preferred = [...templates.keys()].filter(name => categories.includes(name));
+        const names = [...new Set([...preferred, ...categories])].slice(0, templates.size);
+        list.replaceChildren(...names.map(name => {
+            if (templates.has(name)) return templates.get(name);
+            const item = document.createElement('li');
+            const link = categoryLink(name);
+            const symbol = document.createElement('span');
+            symbol.className = 'store-category-icon tone-mint';
+            symbol.append(icon('package'));
+            link.prepend(symbol);
+            item.append(link);
+            return item;
+        }));
+        list.closest('.store-section').hidden = !names.length;
+    }
+
+    function setupCatalog(products, categories) {
         const form = document.getElementById('catalogFilters');
         const search = document.getElementById('searchFilter');
         const category = document.getElementById('categoryFilter');
@@ -146,8 +201,6 @@
         const sort = document.getElementById('sortBy');
         const count = document.getElementById('resultsCount');
         const empty = document.getElementById('noResults');
-        const categories = [...new Set(products.map(product => product.categoria).filter(Boolean))];
-        categories.sort((a, b) => a.localeCompare(b, 'es'));
         category.append(...categories.map(name => new Option(name, name)));
 
         const params = new URLSearchParams(location.search);
@@ -164,6 +217,11 @@
         };
 
         function update() {
+            document.querySelector('.store-nav-all').setAttribute('aria-current', category.value ? 'false' : 'page');
+            for (const link of document.querySelectorAll('.store-nav [data-category]')) {
+                if (link.dataset.category === category.value) link.setAttribute('aria-current', 'page');
+                else link.removeAttribute('aria-current');
+            }
             const term = normalize(search.value.trim());
             const hasPriceRange = minPrice.value !== '' || maxPrice.value !== '';
             const min = minPrice.value === '' ? 0 : minPrice.valueAsNumber;
@@ -206,9 +264,14 @@
         }
 
         let products;
+        let shortcuts;
         try {
-            const response = await ProductAPI.getAllProducts();
+            const [response, navigation] = await Promise.all([
+                ProductAPI.getAllProducts(),
+                ProductAPI.getNavigationCategories().catch(() => null)
+            ]);
             products = response.filter(product => product?.id && product.name && Number.isFinite(product.price));
+            shortcuts = navigation;
         } catch {
             if (catalogGrid) document.getElementById('resultsCount').textContent = 'Catálogo no disponible';
             status.hidden = false;
@@ -216,8 +279,17 @@
             return;
         }
 
-        if (catalogGrid) setupCatalog(products);
-        else renderFeatured(products);
+        const productCategories = [...new Set(products.map(product => product.categoria).filter(Boolean))];
+        const defaults = ['Analgésicos', 'Vitaminas', 'Dermatología', 'Primeros Auxilios'];
+        const visibleShortcuts = shortcuts ?? defaults.filter(name => productCategories.includes(name));
+        const categories = [...new Set([...productCategories, ...visibleShortcuts])]
+            .sort((a, b) => a.localeCompare(b, 'es'));
+        renderCategoryNavigation(categories, visibleShortcuts);
+        if (catalogGrid) setupCatalog(products, categories);
+        else {
+            renderHomeCategories(productCategories.sort((a, b) => a.localeCompare(b, 'es')));
+            renderFeatured(products);
+        }
     }
 
     if (catalogGrid || featuredGrid) load();

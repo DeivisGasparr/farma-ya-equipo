@@ -174,8 +174,8 @@
     line-height: 1.05rem;
 }
 .store-nav { border-block: 1px solid var(--store-line); }
-.store-nav .store-shell { display: flex; align-items: stretch; min-height: 2.85rem; gap: clamp(.9rem, 2.3vw, 2rem); }
-.store-nav a {
+.store-nav > .store-shell { display: flex; align-items: stretch; min-height: 2.85rem; gap: clamp(.9rem, 2.3vw, 2rem); }
+.store-nav a, .store-category-toggle {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
@@ -185,6 +185,44 @@
     font-weight: 700;
     white-space: nowrap;
 }
+.store-category-toggle {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--store-green);
+}
+.store-category-toggle .store-icon { width: .9rem; height: .9rem; }
+.store-category-toggle[aria-expanded="true"] .store-icon { rotate: 180deg; }
+.store-category-shortcuts {
+    display: flex;
+    min-width: 0;
+    align-items: stretch;
+    gap: inherit;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--store-line) transparent;
+}
+.store-category-shortcuts a:focus-visible { outline-offset: -2px; }
+.store-category-menu { border-top: 1px solid var(--store-line); }
+.store-category-menu .store-shell {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: .25rem .8rem;
+    max-height: 18rem;
+    margin-block: 0;
+    padding: .6rem 0;
+    overflow-y: auto;
+    list-style: none;
+}
+.store-category-menu a {
+    display: flex;
+    min-height: 2.25rem;
+    padding: .35rem .5rem;
+    border-radius: .4rem;
+    white-space: normal;
+}
+.store-category-menu a:is(:hover, [aria-current="page"]) { background: #edf4ee; }
+.store-category-menu a::after { display: none; }
 .store-nav a::after {
     content: "";
     position: absolute;
@@ -565,8 +603,8 @@
     .store-header-main { grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; padding-block: .7rem; }
     .store-search { grid-column: 1 / -1; grid-row: 2; }
     .store-actions { grid-column: 2; grid-row: 1; }
-    .store-nav .store-shell { overflow-x: auto; width: 100%; padding-inline: 1rem; gap: 1.1rem; scrollbar-width: none; }
-    .store-nav .store-shell::-webkit-scrollbar { display: none; }
+    .store-nav > .store-shell { overflow-x: auto; width: 100%; padding-inline: 1rem; gap: 1.1rem; scrollbar-width: none; }
+    .store-nav > .store-shell::-webkit-scrollbar { display: none; }
     .store-nav a:focus-visible { outline-offset: -2px; }
     .store-hero { min-height: 0; margin-block-start: 1rem; grid-template-columns: 1fr; }
     .store-hero-copy { padding: 1.55rem 1.4rem 1.65rem; }

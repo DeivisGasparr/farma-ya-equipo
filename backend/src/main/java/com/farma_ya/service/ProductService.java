@@ -1,6 +1,7 @@
 
 package com.farma_ya.service;
 
+import com.farma_ya.dto.ProductUpdateDTO;
 import com.farma_ya.model.Product;
 import com.farma_ya.repository.ProductRepository;
 import com.farma_ya.exception.ResourceNotFoundException;
@@ -8,6 +9,7 @@ import com.farma_ya.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class ProductService implements IProductService {
@@ -37,7 +39,8 @@ public class ProductService implements IProductService {
     public Product updateProduct(Integer id, Product productDetails) {
         Product existingProduct = getProductById(id);
 
-        // Actualizar campos
+        productValidator.validateForUpdate(existingProduct, productDetails);
+
         existingProduct.setName(productDetails.getName());
         existingProduct.setDescription(productDetails.getDescription());
         existingProduct.setPrice(productDetails.getPrice());
@@ -45,10 +48,35 @@ public class ProductService implements IProductService {
         existingProduct.setImageUrl(productDetails.getImageUrl());
         existingProduct.setCategoria(productDetails.getCategoria());
 
-        // Validar producto actualizado
-        productValidator.validateForUpdate(getProductById(id), existingProduct);
+        if (productDetails.getFechaIngreso() != null) {
+            existingProduct.setFechaIngreso(productDetails.getFechaIngreso());
+        }
+        if (productDetails.getFechaCaducidad() != null
+                || (productDetails instanceof ProductUpdateDTO update && update.hasFechaCaducidad())) {
+            if (!Objects.equals(existingProduct.getFechaCaducidad(), productDetails.getFechaCaducidad())) {
+                existingProduct.setFechaCaducidadDePrueba(false);
+            }
+            existingProduct.setFechaCaducidad(productDetails.getFechaCaducidad());
+        }
+
+        if (productDetails.getSku() != null) {
+            existingProduct.setSku(blankToNull(productDetails.getSku()));
+        }
+        if (productDetails.getPresentacion() != null) {
+            existingProduct.setPresentacion(blankToNull(productDetails.getPresentacion()));
+        }
+        if (productDetails.getPrincipioActivo() != null) {
+            existingProduct.setPrincipioActivo(blankToNull(productDetails.getPrincipioActivo()));
+        }
+        if (productDetails.getActivo() != null) {
+            existingProduct.setActivo(productDetails.getActivo());
+        }
 
         return productRepository.save(existingProduct);
+    }
+
+    private static String blankToNull(String value) {
+        return value.isBlank() ? null : value;
     }
 
     public void deleteProduct(Integer id) {

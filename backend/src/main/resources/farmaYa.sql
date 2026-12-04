@@ -34,6 +34,16 @@ CREATE TABLE IF NOT EXISTS proveedor (
   nombre VARCHAR(150) NOT NULL UNIQUE
 );
 
+CREATE TABLE IF NOT EXISTS categoria_producto (
+  categoria_id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS barra_categorias_tienda (
+  id INT PRIMARY KEY,
+  categorias TEXT NOT NULL
+);
+
 -- productos 
 CREATE TABLE IF NOT EXISTS producto (
   producto_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -49,6 +59,9 @@ CREATE TABLE IF NOT EXISTS producto (
   proveedor_id INT NULL,
   activo BOOLEAN DEFAULT TRUE,
   creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  fecha_ingreso DATE NULL,
+  fecha_caducidad DATE NULL,
+  fecha_caducidad_de_prueba BOOLEAN NOT NULL DEFAULT FALSE,
   FOREIGN KEY (proveedor_id) REFERENCES proveedor(proveedor_id)
 );
 
@@ -154,8 +167,29 @@ CREATE TABLE IF NOT EXISTS detalleventasemanalproducto (
   CONSTRAINT uk_reporte_producto UNIQUE (reporte_id, producto_id)
 );
 
+-- Los nombres de las vistas coinciden con los que usa Hibernate.
+-- Las vistas reutilizan las tablas de reportes de instalaciones existentes.
+SET @farmaya_report_view_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'reporte_venta_semanal'),
+  'SELECT 1',
+  'CREATE VIEW reporte_venta_semanal AS SELECT reporte_id, semana_inicio, semana_fin, year_semana, total_pedidos, total_productos_vendidos, total_ingresos, producto_mas_vendido_id, categoria_mas_vendida, generado_en FROM reporteventasemanal'
+);
+PREPARE farmaya_report_view FROM @farmaya_report_view_sql;
+EXECUTE farmaya_report_view;
+DEALLOCATE PREPARE farmaya_report_view;
+
+SET @farmaya_detail_view_sql = IF(
+  EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'detalle_venta_semanal_producto'),
+  'SELECT 1',
+  'CREATE VIEW detalle_venta_semanal_producto AS SELECT detalle_id, reporte_id, producto_id, cantidad_vendida, total_ingresos FROM detalleventasemanalproducto'
+);
+PREPARE farmaya_detail_view FROM @farmaya_detail_view_sql;
+EXECUTE farmaya_detail_view;
+DEALLOCATE PREPARE farmaya_detail_view;
+
 -- Datos iniciales
-INSERT IGNORE INTO rol (nombre) VALUES ('ADMIN'), ('CLIENTE'), ('DELIVERY');
+INSERT IGNORE INTO rol (nombre) VALUES ('ADMIN'), ('CLIENTE');
+INSERT IGNORE INTO rol (rol_id, nombre) VALUES (35, 'DELIVERY');
 
 COMMIT;
 
@@ -301,112 +335,112 @@ INSERT IGNORE INTO producto (sku, nombre, presentacion, principio_activo, precio
 ('PROD-TXT-120', 'ARAVA 20 MG', 'Caja x 30 Tabletas', 'LEFLUNOMIDA', 300.00, 'Antirreumáticos', NULL, 40, (SELECT proveedor_id FROM proveedor WHERE nombre = 'SANOFI AVENTIS' LIMIT 1), TRUE);
 
 
--- Fichas transcritas del envase. Cero indica que el precio y el stock aún no se han registrado.
+-- Fichas transcritas del envase. Precios en soles e inventario de demostración para el proyecto académico.
 INSERT IGNORE INTO producto (sku, nombre, presentacion, precio, categoria, imagen_url, stock, activo) VALUES
-('FOTO-001', 'AB-Broncol NF 1200', 'Polvo para suspensión inyectable: 1 vial + 1 ampolla de solvente de 5 mL', 0.00, 'Antibióticos', '/img_1.png', 0, TRUE),
-('FOTO-003', 'Abrilar EA 575', 'Jarabe, frasco de 100 mL', 0.00, 'Respiratorio', '/img_3.png', 0, TRUE),
-('FOTO-004', 'Abrimed Forte 70 mg/5 mL', 'Solución oral', 0.00, 'Respiratorio', '/img_4.png', 0, TRUE),
-('FOTO-005', 'Abrimed 35 mg/5 mL', 'Jarabe, frasco de 120 mL', 0.00, 'Respiratorio', '/img_5.png', 0, TRUE),
-('FOTO-006', 'Aceite de ricino Genopharmaceutical', 'Caja de 50 cápsulas', 0.00, 'Gastroenterología', '/img_6.png', 0, TRUE),
-('FOTO-007', 'Acetilcisteína 600 mg Labogen', 'Granulado para solución oral, caja de 50 sobres de 2 g', 0.00, 'Respiratorio', '/img_7.png', 0, TRUE),
-('FOTO-008', 'Acetilcisteína 200 mg Labogen', 'Granulado para solución oral, caja de 50 sobres de 2 g', 0.00, 'Respiratorio', '/img_8.png', 0, TRUE),
-('FOTO-009', 'Aci-Tip 800 mg + 60 mg/10 mL', 'Suspensión oral, frasco de 200 mL', 0.00, 'Gastroenterología', '/img_9.png', 0, TRUE),
-('FOTO-010', 'Aci-Tip 800 mg + 40 mg', 'Caja de 20 comprimidos masticables', 0.00, 'Gastroenterología', '/img_10.png', 0, TRUE),
-('FOTO-012', 'Aciclav 500 mg + 125 mg', 'Caja de 14 tabletas recubiertas', 0.00, 'Antibióticos', '/img_12.png', 0, TRUE),
-('FOTO-013', 'Aciclovir 200 mg Portugal', 'Caja de 100 tabletas', 0.00, 'Antivirales', '/img_13.png', 0, TRUE),
-('FOTO-014', 'Aciclovir 5 % Farmindustria', 'Crema, tubo de 5 g', 0.00, 'Dermatología', '/img_14.png', 0, TRUE),
-('FOTO-015', 'Ácido acetilsalicílico 100 mg Labot', 'Caja de 100 tabletas', 0.00, 'Cardiovasculares', '/img_15.png', 0, TRUE),
-('FOTO-018', 'Traxar-Fast 250 mg', 'Caja de 20 tabletas recubiertas', 0.00, 'Hematología', '/img_18.png', 0, TRUE),
-('FOTO-019', 'Tranexpalm 1 g/10 mL', 'Solución inyectable, caja de 5 ampollas', 0.00, 'Hematología', '/img_19.png', 0, TRUE),
-('FOTO-020', 'Acnomel', 'Crema color piel, tubo de 30 g', 0.00, 'Dermatología', '/img_20.png', 0, TRUE),
-('FOTO-021', 'Acteril 5 mg/mL', 'Solución para nebulización, frasco de 10 mL', 0.00, 'Respiratorio', '/img_21.png', 0, TRUE),
-('FOTO-022', 'Actualax 5 mg', 'Caja de 100 tabletas de liberación retardada', 0.00, 'Gastroenterología', '/img_22.png', 0, TRUE),
-('FOTO-023', 'Aero-Sim 80 mg/mL sabor fresa', 'Gotas orales, frasco de 15 mL', 0.00, 'Gastroenterología', '/img_23.png', 0, TRUE),
-('FOTO-024', 'Aero-Sim 80 mg/mL sabor anís', 'Gotas orales, frasco de 15 mL', 0.00, 'Gastroenterología', '/img_24.png', 0, TRUE),
-('FOTO-025', 'Aero OM 100 mg/mL sabor fresa', 'Gotas orales, frasco de 15 mL', 0.00, 'Gastroenterología', '/img_25.png', 0, TRUE),
-('FOTO-026', 'Aero OM 100 mg/mL sabor anís', 'Gotas orales, frasco de 15 mL', 0.00, 'Gastroenterología', '/img_26.png', 0, TRUE),
-('FOTO-027', 'Aerospam NF 3,2 mg/mL', 'Gotas orales, frasco de 15 mL', 0.00, 'Gastroenterología', '/img_27.png', 0, TRUE),
-('FOTO-028', 'Aerox 80 mg/mL', 'Gotas orales, frasco de 15 mL', 0.00, 'Gastroenterología', '/img_28.png', 0, TRUE),
-('FOTO-029', 'Agua para inyección PharmaGen', 'Caja de 50 ampollas de 5 mL', 0.00, 'Material médico', '/img_29.png', 0, TRUE),
-('FOTO-030', 'Agua estéril para inyección Pharma Genéricos', 'Caja de 100 ampollas de 5 mL', 0.00, 'Material médico', '/img_30.png', 0, TRUE),
-('FOTO-031', 'Airum JAT', 'Jarabe, frasco de 120 mL', 0.00, 'Respiratorio', '/img_31.png', 0, TRUE),
-('FOTO-032', 'Albendazol 100 mg/5 mL Farmindustria', 'Suspensión oral, caja de 2 frascos de 20 mL', 0.00, 'Antiparasitarios', '/img_32.png', 0, TRUE),
-('FOTO-034', 'Albisec', 'Caja de 12 cápsulas', 0.00, 'Otros', '/img_34.png', 0, TRUE),
-('FOTO-035', 'Alclimax 100 mg', 'Caja de 10 comprimidos recubiertos', 0.00, 'Urología', '/img_35.png', 0, TRUE),
-('FOTO-036', 'Alclimax 50 mg', 'Caja de 10 comprimidos recubiertos', 0.00, 'Urología', '/img_36.png', 0, TRUE),
-('FOTO-037', 'Alerdif sabor fresa', 'Jarabe, frasco de 60 mL', 0.00, 'Antialérgicos', '/img_37.png', 0, TRUE),
-('FOTO-038', 'Alerfree-C 10 mg', 'Caja de 100 cápsulas blandas', 0.00, 'Antialérgicos', '/img_38.png', 0, TRUE),
-('FOTO-039', 'Alergical Neo', 'Jarabe, frasco de 45 mL con vaso dosificador', 0.00, 'Antialérgicos', '/img_39.png', 0, TRUE),
-('FOTO-040', 'Alergilab 5 mg', 'Caja de 100 tabletas', 0.00, 'Antialérgicos', '/img_40.png', 0, TRUE),
-('FOTO-041', 'Alergilab 2,5 mg/5 mL', 'Jarabe, frasco de 60 mL', 0.00, 'Antialérgicos', '/img_41.png', 0, TRUE),
-('FOTO-042', 'Alerliv 5 mg', 'Caja de 30 tabletas recubiertas', 0.00, 'Antialérgicos', '/img_42.png', 0, TRUE),
-('FOTO-043', 'Alerplax 10 mg', 'Caja de 30 cápsulas blandas', 0.00, 'Antialérgicos', '/img_43.png', 0, TRUE),
-('FOTO-044', 'Aller-Clort 10 mg/1 mL', 'Solución inyectable, caja de 1 ampolla', 0.00, 'Antialérgicos', '/img_44.png', 0, TRUE),
-('FOTO-045', 'Alopurinol 100 mg IQFarma', 'Caja de 30 tabletas', 0.00, 'Otros', '/img_45.png', 0, TRUE),
-('FOTO-046', 'Alprazolam 0,5 mg Farmindustria', 'Caja de 200 tabletas', 0.00, 'Ansiolíticos', '/img_46.png', 0, TRUE),
-('FOTO-048', 'Ambroxol 15 mg/5 mL Farmindustria', 'Jarabe, frasco de 120 mL', 0.00, 'Respiratorio', '/img_48.png', 0, TRUE),
-('FOTO-049', 'Ambroxol 30 mg/5 mL Farmindustria', 'Jarabe, frasco de 120 mL', 0.00, 'Respiratorio', '/img_49.png', 0, TRUE),
-('FOTO-050', 'Ambroxol 30 mg/5 mL Portugal', 'Jarabe, frasco de 120 mL', 0.00, 'Respiratorio', '/img_50.png', 0, TRUE),
-('FOTO-051', 'Amigdazol B 0,15 %', 'Solución para pulverización bucal en frasco', 0.00, 'Cuidado bucal', '/img_51.png', 0, TRUE),
-('FOTO-052', 'Amigdazol Plus 5 mg + 1 mg', 'Caja de 120 comprimidos para chupar', 0.00, 'Cuidado bucal', '/img_52.png', 0, TRUE),
-('FOTO-054', 'Itubiot-F 1 g/4 mL', 'Solución inyectable, caja de 1 ampolla', 0.00, 'Antibióticos', '/img_54.png', 0, TRUE),
-('FOTO-055', 'Itubiot 500 mg/2 mL', 'Solución inyectable, caja de 10 ampollas', 0.00, 'Antibióticos', '/img_55.png', 0, TRUE),
-('FOTO-057', 'Amiodarona 200 mg AC Farma', 'Caja de 100 tabletas recubiertas', 0.00, 'Cardiovasculares', '/img_57.png', 0, TRUE),
-('FOTO-058', 'Amitriptilina 25 mg Farmindustria', 'Caja de 100 tabletas recubiertas', 0.00, 'Antidepresivos', '/img_58.png', 0, TRUE),
-('FOTO-060', 'Amlodipino 5 mg Portugal', 'Caja de 100 tabletas', 0.00, 'Cardiovasculares', '/img_60.png', 0, TRUE),
-('FOTO-061', 'Amlodipino 5 mg Farmindustria', 'Caja de 100 tabletas recubiertas', 0.00, 'Cardiovasculares', '/img_61.png', 0, TRUE),
-('FOTO-063', 'Amoxicilina + ácido clavulánico 500 mg + 125 mg Dany', 'Caja de 10 tabletas recubiertas', 0.00, 'Antibióticos', '/img_63.png', 0, TRUE),
-('FOTO-064', 'Amoxicilina + bromhexina 250 mg + 4 mg/5 mL Portugal', 'Polvo para suspensión oral, frasco de 60 mL', 0.00, 'Antibióticos', '/img_64.png', 0, TRUE),
-('FOTO-065', 'Amoxicilina + bromhexina NF 500 mg + 8 mg Portugal', 'Caja de 100 cápsulas', 0.00, 'Antibióticos', '/img_65.png', 0, TRUE),
-('FOTO-067', 'Amoxicilina 250 mg IQFarma', 'Caja de 100 tabletas recubiertas', 0.00, 'Antibióticos', '/img_67.png', 0, TRUE),
-('FOTO-068', 'Bactamox 500 mg', 'Caja de 100 cápsulas', 0.00, 'Antibióticos', '/img_68.png', 0, TRUE),
-('FOTO-070', 'Amoxicilina 500 mg Farmindustria', 'Caja de 100 tabletas', 0.00, 'Antibióticos', '/img_70.png', 0, TRUE),
-('FOTO-071', 'Amoxiclin Dúo 875 mg', 'Caja de 50 tabletas recubiertas', 0.00, 'Antibióticos', '/img_71.png', 0, TRUE),
-('FOTO-072', 'Amoxidal Dúo 875 mg', 'Caja de 14 comprimidos recubiertos', 0.00, 'Antibióticos', '/img_72.png', 0, TRUE),
-('FOTO-073', 'Amoxidal Dúo 250 mg/5 mL', 'Polvo para suspensión oral, frasco para preparar 90 mL', 0.00, 'Antibióticos', '/img_73.png', 0, TRUE),
-('FOTO-074', 'Amoxidal Dúo 500 mg/5 mL', 'Polvo para suspensión oral, frasco para preparar 60 mL', 0.00, 'Antibióticos', '/img_74.png', 0, TRUE),
-('FOTO-076', 'Amoxidin Dúo 500 mg/5 mL', 'Polvo para suspensión oral, frasco de 60 mL', 0.00, 'Antibióticos', '/img_76.png', 0, TRUE),
-('FOTO-077', 'Amoxil 250 mg/5 mL', 'Polvo para suspensión oral, frasco para preparar 60 mL', 0.00, 'Antibióticos', '/img_77.png', 0, TRUE),
-('FOTO-078', 'Amoxipen 250 mg/5 mL', 'Polvo para suspensión oral, frasco de 60 mL', 0.00, 'Antibióticos', '/img_78.png', 0, TRUE),
-('FOTO-079', 'Amoxicilina 500 mg IQFarma', 'Caja de 100 tabletas recubiertas', 0.00, 'Antibióticos', '/img_79.png', 0, TRUE),
-('FOTO-080', 'Ampicilina 1 g Dany', 'Polvo para solución inyectable, caja de 10 viales', 0.00, 'Antibióticos', '/img_80.png', 0, TRUE),
-('FOTO-081', 'Anafidol 100 mg/5 mL', 'Suspensión oral, frasco de 60 mL', 0.00, 'Analgésicos', '/img_81.png', 0, TRUE),
-('FOTO-082', 'Anaflex Mujer NF 200 mg', 'Caja de 150 cápsulas blandas (5 cajas de 30)', 0.00, 'Analgésicos', '/img_82.png', 0, TRUE),
-('FOTO-083', 'Aneurín B12 20 000', 'Solución inyectable, 1 ampolla de 2 mL con jeringa', 0.00, 'Vitaminas', '/img_83.png', 0, TRUE),
-('FOTO-084', 'Aneurín Forte NF', 'Caja de 100 tabletas recubiertas', 0.00, 'Vitaminas', '/img_84.png', 0, TRUE),
-('FOTO-085', 'Angidex 30 mg', 'Caja de 30 cápsulas de liberación prolongada', 0.00, 'Cardiovasculares', '/img_85.png', 0, TRUE),
-('FOTO-086', 'Antigripina Plus', 'Caja de comprimidos recubiertos', 0.00, 'Antigripales', '/img_86.png', 0, TRUE),
-('FOTO-087', 'Apiron 1 g/2 mL', 'Solución inyectable, caja de 5 ampollas de 2 mL', 0.00, 'Analgésicos', '/img_87.png', 0, TRUE),
-('FOTO-088', 'Apiron 500 mg/mL', 'Gotas orales, frasco de 10 mL', 0.00, 'Analgésicos', '/img_88.png', 0, TRUE),
-('FOTO-089', 'Aproforte 550 mg', 'Caja de 100 tabletas recubiertas', 0.00, 'Analgésicos', '/img_89.png', 0, TRUE),
-('FOTO-090', 'Apronax 275 mg', 'Caja de 8 tabletas recubiertas', 0.00, 'Analgésicos', '/img_90.png', 0, TRUE),
-('FOTO-091', 'Apronax 550 mg', 'Caja de 120 tabletas recubiertas', 0.00, 'Analgésicos', '/img_91.png', 0, TRUE),
-('FOTO-092', 'Aquafresh Triple Protection sabor menta', 'Paquete de 3 cremas dentales de 100 mL (126 g) cada una', 0.00, 'Cuidado bucal', '/img_92.png', 0, TRUE),
-('FOTO-093', 'Aquanax NF 0,85 %', 'Solución nasal, frasco de 15 mL', 0.00, 'Respiratorio', '/img_93.png', 0, TRUE),
-('FOTO-094', 'Aquatabs', 'Tabletas en blíster', 0.00, 'Higiene y desinfección', '/img_94.png', 0, TRUE),
-('FOTO-095', 'Arcodex 120 mg', 'Caja de 7 tabletas recubiertas', 0.00, 'Analgésicos', '/img_95.png', 0, TRUE),
-('FOTO-096', 'Arcodex 90 mg', 'Caja de 14 tabletas recubiertas', 0.00, 'Analgésicos', '/img_96.png', 0, TRUE),
-('FOTO-097', 'Arcodex 60 mg', 'Caja de 14 tabletas recubiertas', 0.00, 'Analgésicos', '/img_97.png', 0, TRUE),
-('FOTO-099', 'Arcoxib 90 mg', 'Caja de 10 tabletas recubiertas', 0.00, 'Analgésicos', '/img_99.png', 0, TRUE),
-('FOTO-100', 'Asepxia Azufre', 'Jabón en barra de 100 g', 0.00, 'Dermatología', '/img_100.png', 0, TRUE),
-('FOTO-101', 'Asepxia Carbón Detox', 'Jabón en barra de 100 g', 0.00, 'Dermatología', '/img_101.png', 0, TRUE),
-('FOTO-102', 'Asepxia Exfoliante', 'Jabón en barra de 100 g', 0.00, 'Dermatología', '/img_102.png', 0, TRUE),
-('FOTO-103', 'Asepxia Forte', 'Jabón en barra de 100 g', 0.00, 'Dermatología', '/img_103.png', 0, TRUE),
-('FOTO-104', 'Asepxia Limpieza Intensiva con bicarbonato de sodio', 'Jabón en barra de 100 g', 0.00, 'Dermatología', '/img_104.png', 0, TRUE),
-('FOTO-106', 'Assis 400', 'Suspensión oral, frasco de 220 mL', 0.00, 'Gastroenterología', '/img_106.png', 0, TRUE),
-('FOTO-107', 'Atenolol 100 mg IQFarma', 'Caja de 100 tabletas', 0.00, 'Cardiovasculares', '/img_107.png', 0, TRUE),
-('FOTO-108', 'Atorslim 40 mg', 'Caja de 30 tabletas recubiertas', 0.00, 'Cardiovasculares', '/img_108.png', 0, TRUE),
-('FOTO-109', 'Atorvastatina 10 mg Portugal', 'Caja de 100 tabletas recubiertas', 0.00, 'Cardiovasculares', '/img_109.png', 0, TRUE),
-('FOTO-110', 'Atorvastatina 20 mg Portugal', 'Caja de 10 tabletas recubiertas', 0.00, 'Cardiovasculares', '/img_110.png', 0, TRUE),
-('FOTO-111', 'Audal NF', 'Gotas óticas, frasco de 10 mL', 0.00, 'Otología', '/img_111.png', 0, TRUE),
-('FOTO-112', 'Augmex Duo RX 875 mg + 125 mg', 'Caja de 20 tabletas', 0.00, 'Antibióticos', '/img_112.png', 0, TRUE),
-('FOTO-113', 'Augmox 1000', 'Caja de 20 tabletas recubiertas', 0.00, 'Antibióticos', '/img_113.png', 0, TRUE),
-('FOTO-114', 'Aurovas 20 mg', 'Caja de 30 tabletas recubiertas', 0.00, 'Cardiovasculares', '/img_114.png', 0, TRUE),
-('FOTO-115', 'Azitromac 500 mg', 'Tabletas en blíster', 0.00, 'Antibióticos', '/img_115.png', 0, TRUE),
-('FOTO-116', 'Azitromicina 500 mg Farmindustria', 'Caja de cápsulas', 0.00, 'Antibióticos', '/img_116.png', 0, TRUE),
-('FOTO-117', 'Azitromicina 500 mg Generion Pharma', 'Caja de 50 tabletas recubiertas', 0.00, 'Antibióticos', '/img_117.png', 0, TRUE),
-('FOTO-118', 'Azbact 500 mg', 'Caja de 10 tabletas recubiertas', 0.00, 'Antibióticos', '/img_118.png', 0, TRUE),
-('FOTO-120', 'Azitromicina 200 mg/5 mL Portugal', 'Polvo para suspensión oral, frasco de 30 mL', 0.00, 'Antibióticos', '/img_120.png', 0, TRUE);
+('FOTO-001', 'AB-Broncol NF 1200', 'Polvo para suspensión inyectable: 1 vial + 1 ampolla de solvente de 5 mL', 20.00, 'Antibióticos', '/img_1.png', 1, TRUE),
+('FOTO-003', 'Abrilar EA 575', 'Jarabe, frasco de 100 mL', 25.00, 'Respiratorio', '/img_3.png', 20, TRUE),
+('FOTO-004', 'Abrimed Forte 70 mg/5 mL', 'Solución oral', 25.00, 'Respiratorio', '/img_4.png', 20, TRUE),
+('FOTO-005', 'Abrimed 35 mg/5 mL', 'Jarabe, frasco de 120 mL', 25.00, 'Respiratorio', '/img_5.png', 20, TRUE),
+('FOTO-006', 'Aceite de ricino Genopharmaceutical', 'Caja de 50 cápsulas', 67.50, 'Gastroenterología', '/img_6.png', 20, TRUE),
+('FOTO-007', 'Acetilcisteína 600 mg Labogen', 'Granulado para solución oral, caja de 50 sobres de 2 g', 25.00, 'Respiratorio', '/img_7.png', 20, TRUE),
+('FOTO-008', 'Acetilcisteína 200 mg Labogen', 'Granulado para solución oral, caja de 50 sobres de 2 g', 25.00, 'Respiratorio', '/img_8.png', 20, TRUE),
+('FOTO-009', 'Aci-Tip 800 mg + 60 mg/10 mL', 'Suspensión oral, frasco de 200 mL', 67.50, 'Gastroenterología', '/img_9.png', 20, TRUE),
+('FOTO-010', 'Aci-Tip 800 mg + 40 mg', 'Caja de 20 comprimidos masticables', 67.50, 'Gastroenterología', '/img_10.png', 20, TRUE),
+('FOTO-012', 'Aciclav 500 mg + 125 mg', 'Caja de 14 tabletas recubiertas', 40.00, 'Antibióticos', '/img_12.png', 20, TRUE),
+('FOTO-013', 'Aciclovir 200 mg Portugal', 'Caja de 100 tabletas', 29.50, 'Antivirales', '/img_13.png', 20, TRUE),
+('FOTO-014', 'Aciclovir 5 % Farmindustria', 'Crema, tubo de 5 g', 14.25, 'Dermatología', '/img_14.png', 20, TRUE),
+('FOTO-015', 'Ácido acetilsalicílico 100 mg Labot', 'Caja de 100 tabletas', 37.00, 'Cardiovasculares', '/img_15.png', 20, TRUE),
+('FOTO-018', 'Traxar-Fast 250 mg', 'Caja de 20 tabletas recubiertas', 69.00, 'Hematología', '/img_18.png', 20, TRUE),
+('FOTO-019', 'Tranexpalm 1 g/10 mL', 'Solución inyectable, caja de 5 ampollas', 69.00, 'Hematología', '/img_19.png', 20, TRUE),
+('FOTO-020', 'Acnomel', 'Crema color piel, tubo de 30 g', 14.25, 'Dermatología', '/img_20.png', 20, TRUE),
+('FOTO-021', 'Acteril 5 mg/mL', 'Solución para nebulización, frasco de 10 mL', 25.00, 'Respiratorio', '/img_21.png', 20, TRUE),
+('FOTO-022', 'Actualax 5 mg', 'Caja de 100 tabletas de liberación retardada', 67.50, 'Gastroenterología', '/img_22.png', 20, TRUE),
+('FOTO-023', 'Aero-Sim 80 mg/mL sabor fresa', 'Gotas orales, frasco de 15 mL', 67.50, 'Gastroenterología', '/img_23.png', 20, TRUE),
+('FOTO-024', 'Aero-Sim 80 mg/mL sabor anís', 'Gotas orales, frasco de 15 mL', 67.50, 'Gastroenterología', '/img_24.png', 20, TRUE),
+('FOTO-025', 'Aero OM 100 mg/mL sabor fresa', 'Gotas orales, frasco de 15 mL', 67.50, 'Gastroenterología', '/img_25.png', 20, TRUE),
+('FOTO-026', 'Aero OM 100 mg/mL sabor anís', 'Gotas orales, frasco de 15 mL', 67.50, 'Gastroenterología', '/img_26.png', 20, TRUE),
+('FOTO-027', 'Aerospam NF 3,2 mg/mL', 'Gotas orales, frasco de 15 mL', 67.50, 'Gastroenterología', '/img_27.png', 20, TRUE),
+('FOTO-028', 'Aerox 80 mg/mL', 'Gotas orales, frasco de 15 mL', 67.50, 'Gastroenterología', '/img_28.png', 20, TRUE),
+('FOTO-029', 'Agua para inyección PharmaGen', 'Caja de 50 ampollas de 5 mL', 18.00, 'Material médico', '/img_29.png', 20, TRUE),
+('FOTO-030', 'Agua estéril para inyección Pharma Genéricos', 'Caja de 100 ampollas de 5 mL', 18.00, 'Material médico', '/img_30.png', 20, TRUE),
+('FOTO-031', 'Airum JAT', 'Jarabe, frasco de 120 mL', 25.00, 'Respiratorio', '/img_31.png', 20, TRUE),
+('FOTO-032', 'Albendazol 100 mg/5 mL Farmindustria', 'Suspensión oral, caja de 2 frascos de 20 mL', 47.50, 'Antiparasitarios', '/img_32.png', 20, TRUE),
+('FOTO-034', 'Albisec', 'Caja de 12 cápsulas', 20.00, 'Otros', '/img_34.png', 20, TRUE),
+('FOTO-035', 'Alclimax 100 mg', 'Caja de 10 comprimidos recubiertos', 80.00, 'Urología', '/img_35.png', 20, TRUE),
+('FOTO-036', 'Alclimax 50 mg', 'Caja de 10 comprimidos recubiertos', 80.00, 'Urología', '/img_36.png', 20, TRUE),
+('FOTO-037', 'Alerdif sabor fresa', 'Jarabe, frasco de 60 mL', 30.00, 'Antialérgicos', '/img_37.png', 20, TRUE),
+('FOTO-038', 'Alerfree-C 10 mg', 'Caja de 100 cápsulas blandas', 30.00, 'Antialérgicos', '/img_38.png', 20, TRUE),
+('FOTO-039', 'Alergical Neo', 'Jarabe, frasco de 45 mL con vaso dosificador', 30.00, 'Antialérgicos', '/img_39.png', 20, TRUE),
+('FOTO-040', 'Alergilab 5 mg', 'Caja de 100 tabletas', 30.00, 'Antialérgicos', '/img_40.png', 20, TRUE),
+('FOTO-041', 'Alergilab 2,5 mg/5 mL', 'Jarabe, frasco de 60 mL', 30.00, 'Antialérgicos', '/img_41.png', 20, TRUE),
+('FOTO-042', 'Alerliv 5 mg', 'Caja de 30 tabletas recubiertas', 30.00, 'Antialérgicos', '/img_42.png', 20, TRUE),
+('FOTO-043', 'Alerplax 10 mg', 'Caja de 30 cápsulas blandas', 30.00, 'Antialérgicos', '/img_43.png', 20, TRUE),
+('FOTO-044', 'Aller-Clort 10 mg/1 mL', 'Solución inyectable, caja de 1 ampolla', 30.00, 'Antialérgicos', '/img_44.png', 20, TRUE),
+('FOTO-045', 'Alopurinol 100 mg IQFarma', 'Caja de 30 tabletas', 20.00, 'Otros', '/img_45.png', 20, TRUE),
+('FOTO-046', 'Alprazolam 0,5 mg Farmindustria', 'Caja de 200 tabletas', 26.75, 'Ansiolíticos', '/img_46.png', 20, TRUE),
+('FOTO-048', 'Ambroxol 15 mg/5 mL Farmindustria', 'Jarabe, frasco de 120 mL', 25.00, 'Respiratorio', '/img_48.png', 20, TRUE),
+('FOTO-049', 'Ambroxol 30 mg/5 mL Farmindustria', 'Jarabe, frasco de 120 mL', 25.00, 'Respiratorio', '/img_49.png', 20, TRUE),
+('FOTO-050', 'Ambroxol 30 mg/5 mL Portugal', 'Jarabe, frasco de 120 mL', 25.00, 'Respiratorio', '/img_50.png', 20, TRUE),
+('FOTO-051', 'Amigdazol B 0,15 %', 'Solución para pulverización bucal en frasco', 12.50, 'Cuidado bucal', '/img_51.png', 20, TRUE),
+('FOTO-052', 'Amigdazol Plus 5 mg + 1 mg', 'Caja de 120 comprimidos para chupar', 12.50, 'Cuidado bucal', '/img_52.png', 20, TRUE),
+('FOTO-054', 'Itubiot-F 1 g/4 mL', 'Solución inyectable, caja de 1 ampolla', 40.00, 'Antibióticos', '/img_54.png', 20, TRUE),
+('FOTO-055', 'Itubiot 500 mg/2 mL', 'Solución inyectable, caja de 10 ampollas', 40.00, 'Antibióticos', '/img_55.png', 20, TRUE),
+('FOTO-057', 'Amiodarona 200 mg AC Farma', 'Caja de 100 tabletas recubiertas', 37.00, 'Cardiovasculares', '/img_57.png', 20, TRUE),
+('FOTO-058', 'Amitriptilina 25 mg Farmindustria', 'Caja de 100 tabletas recubiertas', 15.00, 'Antidepresivos', '/img_58.png', 20, TRUE),
+('FOTO-060', 'Amlodipino 5 mg Portugal', 'Caja de 100 tabletas', 37.00, 'Cardiovasculares', '/img_60.png', 20, TRUE),
+('FOTO-061', 'Amlodipino 5 mg Farmindustria', 'Caja de 100 tabletas recubiertas', 37.00, 'Cardiovasculares', '/img_61.png', 20, TRUE),
+('FOTO-063', 'Amoxicilina + ácido clavulánico 500 mg + 125 mg Dany', 'Caja de 10 tabletas recubiertas', 40.00, 'Antibióticos', '/img_63.png', 20, TRUE),
+('FOTO-064', 'Amoxicilina + bromhexina 250 mg + 4 mg/5 mL Portugal', 'Polvo para suspensión oral, frasco de 60 mL', 40.00, 'Antibióticos', '/img_64.png', 20, TRUE),
+('FOTO-065', 'Amoxicilina + bromhexina NF 500 mg + 8 mg Portugal', 'Caja de 100 cápsulas', 40.00, 'Antibióticos', '/img_65.png', 20, TRUE),
+('FOTO-067', 'Amoxicilina 250 mg IQFarma', 'Caja de 100 tabletas recubiertas', 40.00, 'Antibióticos', '/img_67.png', 20, TRUE),
+('FOTO-068', 'Bactamox 500 mg', 'Caja de 100 cápsulas', 40.00, 'Antibióticos', '/img_68.png', 20, TRUE),
+('FOTO-070', 'Amoxicilina 500 mg Farmindustria', 'Caja de 100 tabletas', 40.00, 'Antibióticos', '/img_70.png', 20, TRUE),
+('FOTO-071', 'Amoxiclin Dúo 875 mg', 'Caja de 50 tabletas recubiertas', 40.00, 'Antibióticos', '/img_71.png', 20, TRUE),
+('FOTO-072', 'Amoxidal Dúo 875 mg', 'Caja de 14 comprimidos recubiertos', 40.00, 'Antibióticos', '/img_72.png', 20, TRUE),
+('FOTO-073', 'Amoxidal Dúo 250 mg/5 mL', 'Polvo para suspensión oral, frasco para preparar 90 mL', 40.00, 'Antibióticos', '/img_73.png', 20, TRUE),
+('FOTO-074', 'Amoxidal Dúo 500 mg/5 mL', 'Polvo para suspensión oral, frasco para preparar 60 mL', 40.00, 'Antibióticos', '/img_74.png', 20, TRUE),
+('FOTO-076', 'Amoxidin Dúo 500 mg/5 mL', 'Polvo para suspensión oral, frasco de 60 mL', 40.00, 'Antibióticos', '/img_76.png', 20, TRUE),
+('FOTO-077', 'Amoxil 250 mg/5 mL', 'Polvo para suspensión oral, frasco para preparar 60 mL', 40.00, 'Antibióticos', '/img_77.png', 20, TRUE),
+('FOTO-078', 'Amoxipen 250 mg/5 mL', 'Polvo para suspensión oral, frasco de 60 mL', 40.00, 'Antibióticos', '/img_78.png', 20, TRUE),
+('FOTO-079', 'Amoxicilina 500 mg IQFarma', 'Caja de 100 tabletas recubiertas', 40.00, 'Antibióticos', '/img_79.png', 20, TRUE),
+('FOTO-080', 'Ampicilina 1 g Dany', 'Polvo para solución inyectable, caja de 10 viales', 40.00, 'Antibióticos', '/img_80.png', 20, TRUE),
+('FOTO-081', 'Anafidol 100 mg/5 mL', 'Suspensión oral, frasco de 60 mL', 40.00, 'Analgésicos', '/img_81.png', 20, TRUE),
+('FOTO-082', 'Anaflex Mujer NF 200 mg', 'Caja de 150 cápsulas blandas (5 cajas de 30)', 40.00, 'Analgésicos', '/img_82.png', 20, TRUE),
+('FOTO-083', 'Aneurín B12 20 000', 'Solución inyectable, 1 ampolla de 2 mL con jeringa', 59.00, 'Vitaminas', '/img_83.png', 20, TRUE),
+('FOTO-084', 'Aneurín Forte NF', 'Caja de 100 tabletas recubiertas', 59.00, 'Vitaminas', '/img_84.png', 20, TRUE),
+('FOTO-085', 'Angidex 30 mg', 'Caja de 30 cápsulas de liberación prolongada', 37.00, 'Cardiovasculares', '/img_85.png', 20, TRUE),
+('FOTO-086', 'Antigripina Plus', 'Caja de comprimidos recubiertos', 26.00, 'Antigripales', '/img_86.png', 20, TRUE),
+('FOTO-087', 'Apiron 1 g/2 mL', 'Solución inyectable, caja de 5 ampollas de 2 mL', 40.00, 'Analgésicos', '/img_87.png', 20, TRUE),
+('FOTO-088', 'Apiron 500 mg/mL', 'Gotas orales, frasco de 10 mL', 40.00, 'Analgésicos', '/img_88.png', 20, TRUE),
+('FOTO-089', 'Aproforte 550 mg', 'Caja de 100 tabletas recubiertas', 40.00, 'Analgésicos', '/img_89.png', 20, TRUE),
+('FOTO-090', 'Apronax 275 mg', 'Caja de 8 tabletas recubiertas', 40.00, 'Analgésicos', '/img_90.png', 20, TRUE),
+('FOTO-091', 'Apronax 550 mg', 'Caja de 120 tabletas recubiertas', 40.00, 'Analgésicos', '/img_91.png', 20, TRUE),
+('FOTO-092', 'Aquafresh Triple Protection sabor menta', 'Paquete de 3 cremas dentales de 100 mL (126 g) cada una', 12.50, 'Cuidado bucal', '/img_92.png', 20, TRUE),
+('FOTO-093', 'Aquanax NF 0,85 %', 'Solución nasal, frasco de 15 mL', 25.00, 'Respiratorio', '/img_93.png', 20, TRUE),
+('FOTO-094', 'Aquatabs', 'Tabletas en blíster', 10.00, 'Higiene y desinfección', '/img_94.png', 20, TRUE),
+('FOTO-095', 'Arcodex 120 mg', 'Caja de 7 tabletas recubiertas', 40.00, 'Analgésicos', '/img_95.png', 20, TRUE),
+('FOTO-096', 'Arcodex 90 mg', 'Caja de 14 tabletas recubiertas', 40.00, 'Analgésicos', '/img_96.png', 20, TRUE),
+('FOTO-097', 'Arcodex 60 mg', 'Caja de 14 tabletas recubiertas', 40.00, 'Analgésicos', '/img_97.png', 20, TRUE),
+('FOTO-099', 'Arcoxib 90 mg', 'Caja de 10 tabletas recubiertas', 40.00, 'Analgésicos', '/img_99.png', 20, TRUE),
+('FOTO-100', 'Asepxia Azufre', 'Jabón en barra de 100 g', 14.25, 'Dermatología', '/img_100.png', 20, TRUE),
+('FOTO-101', 'Asepxia Carbón Detox', 'Jabón en barra de 100 g', 14.25, 'Dermatología', '/img_101.png', 20, TRUE),
+('FOTO-102', 'Asepxia Exfoliante', 'Jabón en barra de 100 g', 14.25, 'Dermatología', '/img_102.png', 20, TRUE),
+('FOTO-103', 'Asepxia Forte', 'Jabón en barra de 100 g', 14.25, 'Dermatología', '/img_103.png', 20, TRUE),
+('FOTO-104', 'Asepxia Limpieza Intensiva con bicarbonato de sodio', 'Jabón en barra de 100 g', 14.25, 'Dermatología', '/img_104.png', 20, TRUE),
+('FOTO-106', 'Assis 400', 'Suspensión oral, frasco de 220 mL', 67.50, 'Gastroenterología', '/img_106.png', 20, TRUE),
+('FOTO-107', 'Atenolol 100 mg IQFarma', 'Caja de 100 tabletas', 37.00, 'Cardiovasculares', '/img_107.png', 20, TRUE),
+('FOTO-108', 'Atorslim 40 mg', 'Caja de 30 tabletas recubiertas', 37.00, 'Cardiovasculares', '/img_108.png', 20, TRUE),
+('FOTO-109', 'Atorvastatina 10 mg Portugal', 'Caja de 100 tabletas recubiertas', 37.00, 'Cardiovasculares', '/img_109.png', 20, TRUE),
+('FOTO-110', 'Atorvastatina 20 mg Portugal', 'Caja de 10 tabletas recubiertas', 37.00, 'Cardiovasculares', '/img_110.png', 20, TRUE),
+('FOTO-111', 'Audal NF', 'Gotas óticas, frasco de 10 mL', 16.00, 'Otología', '/img_111.png', 20, TRUE),
+('FOTO-112', 'Augmex Duo RX 875 mg + 125 mg', 'Caja de 20 tabletas', 40.00, 'Antibióticos', '/img_112.png', 20, TRUE),
+('FOTO-113', 'Augmox 1000', 'Caja de 20 tabletas recubiertas', 40.00, 'Antibióticos', '/img_113.png', 20, TRUE),
+('FOTO-114', 'Aurovas 20 mg', 'Caja de 30 tabletas recubiertas', 37.00, 'Cardiovasculares', '/img_114.png', 20, TRUE),
+('FOTO-115', 'Azitromac 500 mg', 'Tabletas en blíster', 40.00, 'Antibióticos', '/img_115.png', 20, TRUE),
+('FOTO-116', 'Azitromicina 500 mg Farmindustria', 'Caja de cápsulas', 40.00, 'Antibióticos', '/img_116.png', 20, TRUE),
+('FOTO-117', 'Azitromicina 500 mg Generion Pharma', 'Caja de 50 tabletas recubiertas', 40.00, 'Antibióticos', '/img_117.png', 20, TRUE),
+('FOTO-118', 'Azbact 500 mg', 'Caja de 10 tabletas recubiertas', 40.00, 'Antibióticos', '/img_118.png', 20, TRUE),
+('FOTO-120', 'Azitromicina 200 mg/5 mL Portugal', 'Polvo para suspensión oral, frasco de 30 mL', 40.00, 'Antibióticos', '/img_120.png', 20, TRUE);
 
 -- ####################################################################################
 -- INSERTAR LOS LOTES PARA LOS 120 productoS

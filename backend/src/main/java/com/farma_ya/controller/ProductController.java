@@ -1,5 +1,6 @@
 package com.farma_ya.controller;
 
+import com.farma_ya.dto.ProductUpdateDTO;
 import com.farma_ya.model.Product;
 import com.farma_ya.service.IProductService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -81,7 +82,7 @@ public class ProductController {
         @PreAuthorize("hasRole('ADMIN')")
         public ResponseEntity<Product> updateProduct(
                         @Parameter(description = "ID del producto", required = true) @PathVariable Integer id,
-                        @Valid @RequestBody Product productDetails) {
+                        @Valid @RequestBody ProductUpdateDTO productDetails) {
                 Product updatedProduct = productService.updateProduct(id, productDetails);
                 return ResponseEntity.ok(updatedProduct);
         }

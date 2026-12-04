@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Categorías | Administración de Mery Salud</title>
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/css/admin-dashboard.css?v=5">
+    <link rel="stylesheet" href="../assets/css/admin-pages.css?v=14">
+    <script src="../assets/js/admin-sidebar.js?v=2" defer></script>
+</head>
+<body class="dash admin-page admin-categories">
+    <a href="#dashboardMain" class="dash-skip">Saltar al contenido</a>
+    <aside class="dash-sidebar" id="adminSidebar"></aside>
+
+    <main class="dash-main" id="dashboardMain">
+        <header class="dash-heading">
+            <h1>Categorías</h1>
+            <a href="./perfil.html" class="dash-user"><svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#user-round"></use></svg> <span id="adminName">Mi perfil</span></a>
+        </header>
+
+        <section class="dash-panel admin-list" aria-labelledby="categoryListHeading">
+            <div class="dash-panel-heading">
+                <h2 id="categoryListHeading">Categorías del catálogo</h2>
+                <div class="admin-catalog-actions">
+                    <button type="button" class="dash-button" id="configureStoreNav">Barra de la tienda</button>
+                    <button type="button" class="dash-button dash-button-primary" id="newCategory">
+                        <svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#plus"></use></svg> Nueva categoría
+                    </button>
+                </div>
+            </div>
+            <div class="admin-field admin-category-search">
+                <label for="categorySearch">Buscar categoría</label>
+                <div class="admin-search">
+                    <svg class="dash-icon" aria-hidden="true"><use href="../assets/images/store-icons.svg#search"></use></svg>
+                    <input type="search" class="form-control" id="categorySearch">
+                </div>
+            </div>
+            <p class="admin-result-count" id="categoryResultCount" role="status"></p>
+            <div class="admin-category-feedback">
+                <p id="categoryFeedback" role="status" hidden></p>
+                <button type="button" class="dash-button dash-button-small" id="retryCategories" hidden>Reintentar</button>
+            </div>
+            <div class="table-responsive admin-table-wrap" role="region" aria-labelledby="categoryListHeading" tabindex="0">
+                <table class="table admin-table">
+                    <thead><tr><th scope="col">Categoría</th><th scope="col">Productos</th><th scope="col">Acciones</th></tr></thead>
+                    <tbody id="categoriesTable"><tr><td colspan="3">Cargando categorías…</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryModalTitle">
+        <div class="modal-dialog modal-dialog-centered">
+            <form class="modal-content" id="categoryForm">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="categoryModalTitle"></h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <fieldset id="categoryNameFields" class="admin-field">
+                        <label for="categoryName">Nombre de la categoría</label>
+                        <input class="form-control" id="categoryName" type="text" maxlength="100" required>
+                    </fieldset>
+                    <fieldset id="categoryDeleteFields" hidden disabled>
+                        <p id="categoryDeleteDetails" class="small mb-2"></p>
+                        <div class="admin-field" id="categoryReplacementField" hidden>
+                            <label for="categoryReplacement">Mover los productos a</label>
+                            <select class="form-select" id="categoryReplacement"></select>
+                        </div>
+                    </fieldset>
+                    <p id="categoryError" class="text-danger small mt-2 mb-0" role="alert" hidden></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="dash-button" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="dash-button dash-button-primary" id="saveCategory"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal fade" id="storeNavModal" tabindex="-1" aria-labelledby="storeNavTitle">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <form class="modal-content" id="storeNavForm">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="storeNavTitle">Barra de la tienda</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <fieldset id="storeNavOrderFields" class="admin-nav-order-fields">
+                        <legend>Orden de la barra</legend>
+                        <p class="admin-page-description mb-2">Arrastra desde el asa o usa Subir y Bajar. La primera categoría aparece junto a «Todo el catálogo».</p>
+                        <ol class="admin-nav-order" id="storeNavOrder"></ol>
+                        <p id="storeNavOrderEmpty" class="admin-result-count" hidden>Marca una categoría para añadirla a la barra.</p>
+                    </fieldset>
+                    <p class="visually-hidden" id="storeNavOrderFeedback" role="status"></p>
+                    <fieldset id="storeNavOptions" class="admin-nav-options" aria-labelledby="storeNavOptionsTitle">
+                        <legend id="storeNavOptionsTitle">Categorías visibles</legend>
+                        <div id="storeNavChoices"></div>
+                    </fieldset>
+                    <p id="storeNavStatus" class="small mb-0" role="status"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="dash-button" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="dash-button dash-button-primary" id="saveStoreNav" disabled>Guardar selección</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="../assets/js/bootstrap.bundle.min.js" defer></script>
+    <script src="../assets/js/api-config.js?v=5" defer></script>
+    <script src="../assets/js/data.js" defer></script>
+    <script src="../assets/js/app.js" defer></script>
+    <script src="../assets/js/admin-categories.js?v=4" defer></script>
+</body>
+</html>

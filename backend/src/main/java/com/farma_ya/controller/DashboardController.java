@@ -22,9 +22,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Tag(name = "Dashboard", description = "Estadísticas y métricas del sistema")
@@ -115,10 +117,11 @@ public class DashboardController {
     @GetMapping("/data")
     public ResponseEntity<Map<String, Object>> getDashboardData() {
         Map<String, Object> dashboardData = new HashMap<>();
+        List<Product> products = productService.getAllProducts();
 
         // Estadísticas básicas
         Map<String, Object> stats = new HashMap<>();
-        stats.put("totalProductos", productService.getAllProducts().size());
+        stats.put("totalProductos", products.size());
         stats.put("totalPedidos", orderService.getAllOrders().size());
         stats.put("totalUsuarios", userService.getAllUsers().size());
 
@@ -132,11 +135,21 @@ public class DashboardController {
         dashboardData.put("stats", stats);
 
         // Productos con poco stock (stock <= 20)
-        List<Product> lowStockProducts = productService.getAllProducts().stream()
+        List<Product> lowStockProducts = products.stream()
                 .filter(p -> p.getStock() <= 20)
                 .sorted((a, b) -> Integer.compare(a.getStock(), b.getStock()))
                 .toList();
         dashboardData.put("lowStockProducts", lowStockProducts);
+        dashboardData.put("productExpiryDates", products.stream()
+                .map(Product::getFechaCaducidad)
+                .filter(Objects::nonNull)
+                .toList());
+        dashboardData.put("productExpiryAlerts", products.stream()
+                .filter(product -> product.getFechaCaducidad() != null)
+                .map(product -> new ProductExpiryAlert(product.getName(), product.getSku(), product.getImageUrl(),
+                        product.getFechaCaducidad(), product.isFechaCaducidadDePrueba()))
+                .toList());
+        dashboardData.put("hasTestExpiryDates", products.stream().anyMatch(Product::isFechaCaducidadDePrueba));
 
         // Pedidos recientes (últimos 10)
         List<Order> recentOrders = orderService.getRecentOrders(10);
@@ -197,6 +210,10 @@ public class DashboardController {
         stats.put("totalPedidos", orderService.getAllOrders().size());
         stats.put("totalUsuarios", userService.getAllUsers().size());
         return ResponseEntity.ok(stats);
+    }
+
+    private record ProductExpiryAlert(String name, String sku, String imageUrl, LocalDate fechaCaducidad,
+                                      boolean fechaCaducidadDePrueba) {
     }
 
     @Operation(summary = "Obtener reporte diario de ganancias", description = "Retorna el reporte de ganancias para un día específico (solo pedidos entregados)")

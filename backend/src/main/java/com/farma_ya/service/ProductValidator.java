@@ -57,15 +57,15 @@ public class ProductValidator {
      * Validación específica para actualización de productos
      */
     public void validateForUpdate(Product existingProduct, Product updatedProduct) {
-        validateProduct(updatedProduct);
-
-        // Reglas específicas para actualización pueden ir aquí
-        // Ejemplo: no permitir cambiar SKU si ya tiene ventas
-        if (existingProduct.getSku() != null &&
-                !existingProduct.getSku().equals(updatedProduct.getSku())) {
-            // Esta validación podría verificar si el producto tiene ventas
-            // throw new IllegalArgumentException("No se puede cambiar el SKU de un producto
-            // con ventas");
+        boolean remainsUnpriced = existingProduct.getPrice() != null
+                && existingProduct.getPrice().signum() == 0
+                && updatedProduct.getPrice() != null
+                && updatedProduct.getPrice().signum() == 0
+                && Integer.valueOf(0).equals(updatedProduct.getStock());
+        if (remainsUnpriced) {
+            validateRequiredFields(updatedProduct);
+        } else {
+            validateProduct(updatedProduct);
         }
     }
 }
